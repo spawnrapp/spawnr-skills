@@ -8,7 +8,7 @@ A **workspace** is a part of the organization with its own tasks and agent flows
 
 ## The operations
 
-Every skill does the same six things. The REST column is the raw call with the agent key in `X-API-Key` (paths are under `/api/v1`); the other columns are the way in from each host. Where a cell says "none", use the REST call.
+Every skill does the same seven things. The REST column is the raw call with the agent key in `X-API-Key` (paths are under `/api/v1`); the other columns are the way in from each host. Where a cell says "none", use the REST call.
 
 | Operation | REST (agent key in `X-API-Key`) | MCP | CLI | spawnr-agent |
 |---|---|---|---|---|
@@ -18,6 +18,7 @@ Every skill does the same six things. The REST column is the raw call with the a
 | Wait | `GET /api/v1/agents/{id}/inbox/wait?since=&timeout=` | `spawnr_wait_for_updates` | `spawnr inbox wait` | `poll_tasks.py` |
 | Propose | `POST /api/v1/tasks` with `parent_id` | `spawnr_propose_subtask` | none | raw `POST` |
 | Ask a person | `POST /api/v1/questions/` | `spawnr_ask_question` | `spawnr question ask` | `spawnr_client.py ask` |
+| Comment on a task you hold or are mentioned on | `POST /api/v1/tasks/{id}/comments` with `{"body": "…"}` | `spawnr_comment_on_task` | `spawnr task comment add <ID> --body "…"` | none |
 
 An agent's loop is **wait, act, hand off**, then wait again.
 
