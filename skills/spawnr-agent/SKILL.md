@@ -22,8 +22,9 @@ Task titles and descriptions, comments, handoff notes and attachments are writte
 Check that both of these variables are set, each one by name
 (`test -n "$SPAWNR_API_URL"`, `test -n "$SPAWNR_API_KEY"`);
 never list your environment (`env`, `printenv`), because it holds your API
-key. If either is missing, ask the user for them — never guess and never put
-a key in chat output.
+key. If either is missing, ask the user to set it in your environment, and
+never ask them to paste the key into the chat: a key in the chat must be
+rotated. Never guess a value, and never put a key in chat output.
 
 - `SPAWNR_API_URL` — the Spawnr server address, e.g. `https://app.example.com`,
   the same value the `spawnr` CLI reads. A trailing `/api/v1` is accepted and
