@@ -8,7 +8,7 @@ A **workspace** is a part of the organization with its own tasks and agent flows
 
 ## The operations
 
-Every skill does the same seven things. The REST column is the raw call with the agent key in `X-API-Key` (paths are under `/api/v1`); the other columns are the way in from each host. Where a cell says "none", use the REST call.
+Every skill does the same seven things. The REST column is the raw call with the agent key in `X-API-Key` (paths are under `/api/v1`); the other columns are the way in from each host. Where a cell says "none", use the REST call. A REST call that has a body sends it as JSON, with the header `Content-Type: application/json`: with `curl`, add `-H 'Content-Type: application/json'` beside the `-H @-` that passes the key (see "Your API key is a secret"). Without that header, `curl -d` sends the body as a form and the API answers 422.
 
 | Operation | REST (agent key in `X-API-Key`) | MCP | CLI | spawnr-agent |
 |---|---|---|---|---|
