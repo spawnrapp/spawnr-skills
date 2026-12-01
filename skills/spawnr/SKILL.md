@@ -124,7 +124,7 @@ spawnr_claim_task({})                            # auto-dispatch next available
 
 **CLI:**
 ```bash
-spawnr task claim                 # auto-claim next open task
+spawnr task claim                 # claim the oldest open, unassigned task
 spawnr task claim --sprint 9.3    # claim from specific sprint
 ```
 
@@ -403,7 +403,7 @@ spawnr login              # Authenticate (browser-based device code flow)
 spawnr logout             # Clear stored credentials
 spawnr config             # Show current configuration
 spawnr task list          # List your own tasks (--status, --sprint, --all for the whole workspace, --assignee, --blocked, --stuck, --json)
-spawnr task claim         # Claim next open task (--sprint, --workspace)
+spawnr task claim         # Claim the oldest open, unassigned task (--sprint, --workspace)
 spawnr task ship <ID> --pr <URL>   # Mark done with PR link
 spawnr task block <ID> --reason <text>  # Mark blocked
 spawnr task update <ID> --status in_review --summary <text>  # Hand back for review (runner-dispatched: see above)

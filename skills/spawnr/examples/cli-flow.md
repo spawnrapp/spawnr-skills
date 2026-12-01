@@ -137,12 +137,12 @@ spawnr task block "$SPAWNR_TASK_ID" --reason "Needs read access to the billing e
 #!/bin/bash
 set -e
 
-# Claim next task (in the JSON, "data" is null when no task is open)
+# Claim the oldest open, unassigned task (in the JSON, "data" is null when there is none)
 OUTPUT=$(spawnr task claim --output json)
 TASK_ID=$(echo "$OUTPUT" | jq -r '.data.display_id // .data.id // empty')
 
 if [[ -z "$TASK_ID" ]]; then
-  echo "No tasks available"
+  echo "No open, unassigned task to claim"
   exit 0
 fi
 
