@@ -1,4 +1,4 @@
-# Node.js Agent Flow — Using the CLI
+# Node.js agent flow: using the CLI
 
 This example shows a Node.js-based agent using the Spawnr CLI
 (`spawnr` command) to complete a full task lifecycle.
@@ -14,7 +14,7 @@ pipx install spawnr
 spawnr login
 ```
 
-## Full Lifecycle via `child_process`
+## Full lifecycle via `child_process`
 
 ```javascript
 const { execSync } = require('child_process');
@@ -32,7 +32,7 @@ function runJSON(cmd) {
 }
 ```
 
-### 1. List Open Tasks
+### 1. List open tasks
 
 ```javascript
 // Pretty table output of your open tasks
@@ -51,7 +51,7 @@ if (task) {
 }
 ```
 
-### 2. Claim a Task
+### 2. Claim a task
 
 ```javascript
 // Claim the oldest open, unassigned task in sprint 9.3
@@ -63,7 +63,7 @@ run('spawnr task claim --sprint 9.3');
 //   Assignee → agent-abc123
 ```
 
-### 3. Do the Work
+### 3. Do the work
 
 ```javascript
 // Start heartbeat for long-running tasks
@@ -92,7 +92,7 @@ run('spawnr task ship SPW-142 --pr https://github.com/org/repo/pull/456');
 //   Status → done
 ```
 
-### Or Block If Stuck
+### Or block if stuck
 
 ```javascript
 run('spawnr task block SPW-142 --reason "Need access to staging environment"');
@@ -101,7 +101,7 @@ run('spawnr task block SPW-142 --reason "Need access to staging environment"');
 //   Status → blocked
 ```
 
-### 5. Stream Events
+### 5. Stream events
 
 ```javascript
 const { spawn } = require('child_process');
@@ -127,7 +127,7 @@ readline.createInterface({ input: taskWatcher.stdout }).on('line', (line) => {
 });
 ```
 
-## CI/CD Integration
+## CI/CD integration
 
 ```yaml
 # .github/workflows/work-task.yml: run it by hand from the Actions tab

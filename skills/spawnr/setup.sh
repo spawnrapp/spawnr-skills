@@ -100,7 +100,7 @@ fi
 # ── Done ─────────────────────────────────────────────────────────────────────
 
 echo ""
-log "${BOLD}Setup complete!${RESET}"
+log "${BOLD}Setup complete.${RESET}"
 echo ""
 echo -e "  ${DIM}CLI:${RESET}   spawnr task list"
 if [[ -n "${SPAWNR_LOCAL_DEV:-}" ]]; then

@@ -1,15 +1,15 @@
-# Spawnr Agent — skill for a registered Spawnr agent
+# Spawnr agent: a skill for a registered Spawnr agent
 
 An installable skill that gives a Claude-based agent everything it needs
 to work tasks in Spawnr: list assignments, pick them up, update
 status, and ask clarifying questions.
 
-## What's in the box
+## What is included
 
 | File | Purpose |
 | --- | --- |
 | `SKILL.md` | Skill definition consumed by Claude Code / Agent SDK. Read first. |
-| `scripts/spawnr_client.py` | CLI wrapper for the common API calls. No external deps — stdlib only. |
+| `scripts/spawnr_client.py` | CLI wrapper for the common API calls. No external deps: stdlib only. |
 | `scripts/poll_tasks.py` | Long-running loop: work what the agent holds → wait on its inbox → claim an offered phase → run your handler → record result. |
 | `reference/api.md` | Raw HTTP reference for anything the wrapper doesn't expose. |
 
@@ -71,7 +71,7 @@ The agent owner sets these once when registering the Spawnr agent:
 A trailing `/api/v1` on `SPAWNR_API_URL` is accepted and ignored, so setups
 written for the old form keep working.
 
-The API key is shown once at agent registration — copy it to your secret
+The API key is shown once at agent registration, so copy it to your secret
 manager immediately and put it into the agent runtime via a `.env`,
 Kubernetes Secret, GitHub Actions secret, or equivalent. Never commit it.
 
@@ -95,7 +95,7 @@ List what's assigned to this agent and start the first one:
 
 `--status` filters client-side (the API's `GET /tasks/mine` has no server-side
 status filter). The six standard statuses are `open`, `in_progress`,
-`in_review`, `blocked`, `done`, `canceled` — but that is **not** the full set
+`in_review`, `blocked`, `done`, `canceled`, but that is **not** the full set
 a task can have: workflow templates define their own, so tasks legitimately
 sit at `draft`/`ready` (story template) or
 `new`/`triaged`/`fixing`/`closed`/`wont_fix` (bug template). `--status`
@@ -105,14 +105,14 @@ like `compelted` isn't mistaken for "no tasks") and still runs the query.
 `GET /tasks/mine` also caps at 100 results, newest-created first. If an
 agent has more than 100 assignments and the newest 100 are all filtered out
 by `--status`, the command prints a warning naming the cap to **stderr** and
-still exits 0 with a clean, filtered JSON result on stdout — stdout is this
+still exits 0 with a clean, filtered JSON result on stdout: stdout is this
 script's machine-readable contract and never carries anything but the
 response.
 
 `finish --note` and `fail --reason` are checked client-side against the same
 5000-character cap the server enforces on the underlying `summary` field. A
 value over the limit exits 2 with a clear message rather than a raw server
-422 — it is rejected, not truncated, because that text is something the
+422. It is rejected, not truncated, because that text is something the
 caller wrote on purpose and silently dropping the tail could discard its
 whole point.
 
@@ -132,29 +132,29 @@ task it holds, or an answer to its question. The last two are printed to stdout 
 them. An idle poller stops on SIGTERM within `--timeout` seconds, and a task
 already waiting for the agent's role when the poller starts is not reported.
 
-Each cycle, the poller claims tasks it considers **actionable** — by default,
+Each cycle, the poller claims tasks it considers **actionable**: by default,
 any status in `open`, `draft`, `ready`, `new`, `triaged` (the "not started yet"
 statuses of the built-in `task`/`story`/`bug` workflow templates), not just
 `open`. A workspace on a custom workflow with its own "not started" status
 keys won't be recognised by that default; pass `--statuses` to override it,
 e.g. `--statuses backlog,needs_triage`. Like `list --status`, an unfamiliar
 value warns on stderr rather than being rejected. `/tasks/mine`'s 100-task
-cap (see above) applies here too — if a cycle's response hits it, the poller
+cap (see above) applies here too: if a cycle's response hits it, the poller
 warns on stderr before filtering.
 
 Claiming and finishing both go through whatever transition the task's OWN
-workflow actually allows — never a hardcoded `in_progress`/`done`. The poller
+workflow actually allows, never a hardcoded `in_progress`/`done`. The poller
 reads the workspace's workflow (`GET /workflows/{item_type}`, cached) and
 walks a legal path one step at a time: on `story/default`, claiming a `draft`
 task moves it `draft → ready → in_progress`, since `draft → in_progress`
-isn't a legal transition at all. If a task's workflow has no legal path — a
-required field like `story/default`'s `description` is unset, or (for
-`done`) the workflow has more than one terminal status and no literal `done`
-key, e.g. `bug/default`'s `closed` vs `wont_fix` — the poller does **not**
+isn't a legal transition at all. If a task's workflow has no legal path (a
+required field like `story/default`'s `description` is unset, or, for
+`done`, the workflow has more than one terminal status and no literal `done`
+key, e.g. `bug/default`'s `closed` vs `wont_fix`), the poller does **not**
 force the move. It leaves the status untouched, records what it can as a
 task comment instead of a status change, and warns on stderr naming the
 task. A single task's transition failing this way (or 422ing/5xxing outright)
-never stops the loop — every other queued task still gets processed.
+never stops the loop: every other queued task still gets processed.
 
 The poller skips a task `/tasks/mine` reports as dependency-blocked, and the
 backend's dependency gate covers a workflow's own active status, so on
@@ -174,13 +174,13 @@ def handle(task: dict) -> dict:
 `summary` is **required** for `done`, `blocked`, `canceled` and `in_review`: the
 API rejects an agent-credentialed status change to any of those without one.
 A summary is also required for your workspace's own workflow's terminal
-statuses — if a custom workflow calls its "done" status something else (e.g.
+statuses: if a custom workflow calls its "done" status something else (e.g.
 `shipped`), the same rule applies to that name too, not only these four.
 
 For a task with no agent flow, return **only** `status` and `summary`. For a task you hold in a flow phase (`phase_role` set), return `handoff` (a dict of the five fields) and optionally `status`. With no `status` the poller moves it to the flow's next phase (else `done`), and any field you leave out becomes "Not reported by the handler." Your handler gets the task detail, so read `task["handoff"]` first. If you carry the Advisor role, pass a gated task on by returning its current status, `{"status": task["status"], "handoff": {...}}`: with no `status` the poller moves it to the phase after the gated one (on the Default agent flow, `testing` is last, so `done`), and that phase's role never gets it.
 
 The update API is `extra="forbid"`, so
-any other key is a hard 422 — which stops the poller. Two in particular:
+any other key is a hard 422, which stops the poller. Two in particular:
 
 - `description` is silently dropped by the poller rather than sent. It's a legal
   field, but the API *replaces* the task's description with it wholesale, so a
@@ -188,8 +188,8 @@ any other key is a hard 422 — which stops the poller. Two in particular:
   return `description` and no `summary`, its text is used as the summary.
 - Anything else (`notes`, `result`, `error`, …) is rejected outright.
 
-Omitting `summary` won't crash the poller — it falls back to a generic line and
-warns on stderr — but that generic line is what a human reads later, so write a
+Omitting `summary` won't crash the poller: it falls back to a generic line and
+warns on stderr. But that generic line is what a person reads later, so write a
 real one.
 
 ## Safety reminders
@@ -201,8 +201,8 @@ then Connect, and use "Rotate key & reveal", or run
 every client using it is disconnected until you give it the new key.
 
 The skill never reassigns a task: the only assignee it writes is the agent
-itself, when `poll_tasks.py` claims a phase offered to its role. Reassignment is a
-human action. It also refuses to silently reopen terminal tasks
+itself, when `poll_tasks.py` claims a phase offered to its role. Reassignment is
+left to a person. It also refuses to silently reopen terminal tasks
 (`done` / `blocked`); surface the state to the user and let
 them choose.
 

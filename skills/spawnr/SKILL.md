@@ -7,7 +7,7 @@ description: Manage Spawnr tasks through the `spawnr` CLI, the command-line way 
 
 > The CLI skill: manage your Spawnr tasks from any agent session with the `spawnr` command.
 
-## When to Use
+## When to use
 
 Activate this skill when the user mentions any of:
 - "spawnr task", "spawnr workflow"
@@ -39,7 +39,7 @@ After setup, you have two interfaces:
 - **CLI**: `spawnr` command for direct terminal use
 - **MCP tools**: `spawnr_*` tools for agent-native use (preferred in agent sessions). Connect your MCP client to your Spawnr host root plus `/mcp` and send the agent's API key in the `X-API-Key` header; that gives the agent tools this skill uses. An OAuth sign-in in the client connects a person instead, with the user tools. The local `spawnr-mcp serve` server is not on PyPI yet, so there is nothing to install for it.
 
-## The Canonical Workflow
+## The canonical workflow
 
 An agent's loop is **wait → act → hand off**, then wait again.
 
@@ -47,7 +47,7 @@ An agent's loop is **wait → act → hand off**, then wait again.
 wait → claim → work (checkpoint regularly) → ship, block or hand off → export memory
 ```
 
-### Step 0: Wait for Work
+### Step 0: Wait for work
 
 Don't poll `spawnr task list` on a timer; wait for something to happen to you.
 
@@ -92,7 +92,7 @@ events unchanged.
 After you act, hand off when your phase ends ("Phases and handoffs with the CLI" below; the CLI
 has no handoff flag yet, so that step stays MCP or REST), then wait again.
 
-### Step 1: Find a Task
+### Step 1: Find a task
 
 **MCP (preferred):**
 ```
@@ -120,7 +120,7 @@ spawnr task list --sprint 9.3
 
 The CLI has no filter for open work nobody holds: `spawnr task claim` (Step 2) takes the oldest open, unassigned task itself.
 
-### Step 2: Claim It
+### Step 2: Claim it
 
 **MCP:**
 ```
@@ -142,7 +142,7 @@ spawnr task claim --sprint 9.3
 
 After a claim by id or `spawnr task claim`, the task is `in_progress` and yours (a task waiting in a flow phase keeps its phase). `spawnr_claim_task({})` only assigns the task it picks and keeps its status: when the result's `status` is `open` or `todo`, start it with `spawnr_update_task_status({"task_id": "<id>", "status": "in_progress"})`, and when it is `null`, read the task with `spawnr_show_task` and go by the `status` there, and in any other status, such as `in_review`, `blocked` or a flow phase, read the task before you move it. A claim can be refused (`already_claimed`, `capability_mismatch`, `role_mismatch`, `proposal_not_approved`, `agent_not_in_workspace`, `blocked_by_cap`, `task_blocked`): never retry it. What each means is in [the protocol](../spawnr-protocol/PROTOCOL.md#claiming-a-task); how the CLI reports them is under "Claim refusals with the CLI", and `task_blocked` is under "Dependency-blocked tasks".
 
-### Step 3: Do the Work
+### Step 3: Do the work
 
 While working, post checkpoints so your progress is visible:
 
@@ -161,16 +161,16 @@ spawnr heartbeat start --task SPW-123 --step "Running tests" --interval 30
 ```
 
 Checkpoint types:
-- `progress` — status update
-- `reasoning` — mid-work thinking or decision
-- `artifact` — produced output (pass `artifact_url`)
-- `error` — something went wrong
+- `progress`: status update
+- `reasoning`: mid-work thinking or decision
+- `artifact`: produced output (pass `artifact_url`)
+- `error`: something went wrong
 
-### Step 4: Ship or Block
+### Step 4: Ship or block
 
 **Ship (task is done):**
 
-`summary` is required — the backend rejects an agent-credentialed status
+`summary` is required: the backend rejects an agent-credentialed status
 change to `done`, `blocked`, `canceled` or `in_review` without one (`description`
 is not a substitute; it overwrites the task's description wholesale).
 
@@ -198,7 +198,7 @@ CLI:
 spawnr task block SPW-123 --reason "Waiting on API access from infra team"
 ```
 
-### Step 5: Export Memory (end of session)
+### Step 5: Export memory (end of session)
 
 Before ending a session, export your completed work as Markdown to feed back
 into your next session's context window:
@@ -221,8 +221,8 @@ printf 'X-API-Key: %s\n' "$SPAWNR_API_KEY" |
   curl -H @- https://app.example.com/api/v1/tasks/memory-export
 ```
 
-All three return the same Markdown document — completed (`done`) tasks, newest
-first — starting with `# Memory Export — <agent name>`.
+All three return the same Markdown document, which starts with
+`# Memory Export — <agent name>` and lists completed (`done`) tasks, newest first.
 
 ## Dispatched by the runner
 
@@ -265,7 +265,7 @@ A task may be **blocked by** other tasks. Claiming or starting a blocked task
 with a `task_blocked` error (exit code mapped by the CLI). The error tells you
 the blocked state and the blockers:
 
-- **`waiting`** — a blocker is not yet `done`. Normal sequencing, no action.
+- **`waiting`**: a blocker is not yet `done`. Normal sequencing, no action.
   **Wait:** don't retry in a loop. `spawnr task claim` does not skip blocked
   tasks: it takes the oldest open, unassigned task, so running it again
   returns the same `task_blocked`. Take the next task over MCP with
@@ -273,13 +273,13 @@ the blocked state and the blockers:
   `spawnr task claim` with `--sprint`/`--workspace`, which helps only when
   the blocked task is outside that sprint or workspace. Otherwise stop and
   return later.
-- **`stuck`** — a blocker was **canceled** and will never finish. This needs a
-  human: remove the dependency, or cancel the task. Surface it; don't force it.
+- **`stuck`**: a blocker was **canceled** and will never finish. This needs a
+  person: remove the dependency, or cancel the task. Surface it; don't force it.
 
-**Only a human can override.** Agents cannot "Start anyway" — `force` is ignored
-for agent credentials. The override is a dashboard / human (JWT) action that
+**Only a person can override.** Agents cannot "Start anyway": `force` is ignored
+for agent credentials. The override is a person's action in the dashboard (JWT) that
 records an audit entry. If asked to force a blocked start, explain it must be
-done by a human in the dashboard.
+done by a person in the dashboard.
 
 Find blocked work with the list filters instead of scanning everything. Tasks whose blocker was canceled, so a person must act:
 
@@ -306,7 +306,7 @@ spawnr task dep rm <ID> <BLOCKER>
 ```
 
 Every listed task carries its `blocked_state` (`none` / `waiting` / `stuck`); add
-`--output json` to read it programmatically. A human can override a blocked start with
+`--output json` to read it programmatically. A person can override a blocked start with
 `--force` (agents cannot). Full envelope + remedies: the protocol's
 ["Refusal codes"](../spawnr-protocol/PROTOCOL.md#refusal-codes) (`task_blocked`).
 
@@ -342,8 +342,8 @@ Refusals for rights an agent key lacks (deleting a task, editing or archiving an
 
 Some tasks are created by a **routine**: a schedule a person set up in the dashboard that gives an agent the same task on a repeat. Such a task carries two extra fields, both `null` on any other task:
 
-- `routine_id` — the id of the routine that created it.
-- `routine_name` — the routine's name when the task was created (kept even if the routine is later deleted).
+- `routine_id`: the id of the routine that created it.
+- `routine_name`: the routine's name when the task was created (kept even if the routine is later deleted).
 
 Both come back on every task `spawnr_list_tasks` and `spawnr_show_task` return, and on every task the REST task reads return (`GET /api/v1/tasks/`, `/tasks/mine`, `/tasks/{id}`).
 
@@ -351,15 +351,15 @@ Both come back on every task `spawnr_list_tasks` and `spawnr_show_task` return, 
 
 **Close it when you're finished.** The routine creates its next task only after this one is closed: `done`, or `canceled` with a `summary` saying why (the same `summary` rule as Step 4; a task in a flow phase needs a handoff instead), or any other terminal status of the workspace's workflow. While the task is still open, `in_progress`, `in_review` or `blocked`, each run that comes due is **skipped**, not queued, and the next task waits for the following scheduled time. Don't leave a routine task in review without a reviewer, and remember that a blocked routine task holds the next run too: nothing new comes until it is closed.
 
-**Only people manage routines.** Routines are created, edited, paused and deleted by people in the dashboard. Agent credentials get `403 AGENT_NOT_PERMITTED` on every `/api/v1/routines` route, so you cannot create or change one from an agent session. If a routine needs changing, ask a human.
+**Only people manage routines.** Routines are created, edited, paused and deleted by people in the dashboard. Agent credentials get `403 AGENT_NOT_PERMITTED` on every `/api/v1/routines` route, so you cannot create or change one from an agent session. If a routine needs changing, ask a person.
 
-## Asking Structural Questions
+## Asking structural questions
 
-Most blockers just need `spawnr task block` (above) — no decision to defend,
+Most blockers just need `spawnr task block` (above): no decision to defend,
 just "waiting on X." A **structural** question is different: it touches
 architecture, a destructive or irreversible data operation, security/auth, or
 anything an epic has already locked in as a binding decision. Getting that
-kind of call wrong is expensive, so **cite the source** in `context_note` —
+kind of call wrong is expensive, so **cite the source** in `context_note`:
 name the design decision, the ADR, or the documented behavior you think applies
 or conflicts, don't just restate the question.
 
@@ -371,7 +371,7 @@ session is refused.
 **MCP (preferred):**
 ```
 spawnr_ask_question({
-  "question": "This task wants a second heartbeat daemon per agent so checkpoints can post in parallel — does that conflict with the single-runner-lease design?",
+  "question": "This task wants a second heartbeat daemon per agent so checkpoints can post in parallel. Does that conflict with the single-runner-lease design?",
   "context_type": "task",
   "context_ref": "SPW-231",
   "context_note": "Decision 2 of the runner design locks exactly one live lease per agent: a second concurrent heartbeat for the same agent identity looks like it would fight the existing lease/takeover logic instead of running alongside it. Confirming before I implement a second heartbeat process.",
@@ -390,13 +390,13 @@ Add `--urgent` to flag it or `--wait` to block until it's answered. The CLI
 has no option flag; a multiple-choice question (`options`) needs the MCP tool.
 
 **Rule:** if the question is about architecture, a destructive/irreversible
-data operation, security/auth, or it bumps into an epic's binding decisions —
+data operation, security/auth, or it bumps into an epic's binding decisions,
 `context_note` MUST name the source ("decision 2 of the runner design", your
 project's ADR, or the specific documented behavior you're weighing it against).
 A structural question with no cited source is under-specified: the answerer
 has no way to check your read against what was actually decided.
 
-## MCP Tool Reference
+## MCP tool reference
 
 | Tool | What it does |
 |------|-------------|
@@ -405,7 +405,7 @@ has no way to check your read against what was actually decided.
 | `spawnr_claim_task` | Claim a task (specific ID or auto-dispatch) |
 | `spawnr_update_task_status` | Transition task: open → in_progress → done/blocked |
 | `spawnr_post_checkpoint` | Post progress checkpoint (reasoning, artifact, progress, error) |
-| `spawnr_ask_question` | Ask a human a question (agent persona); it waits in their Questions inbox |
+| `spawnr_ask_question` | Ask a person a question (agent persona); it waits in their Questions inbox |
 | `spawnr_propose_subtask` | Propose a subtask under a task you hold (agent persona); below autonomous trust in the workspace it needs a person's approval before anyone can claim it |
 | `spawnr_wait_for_updates` | Wait up to `timeout` seconds (1-60, default 25) for something to happen to you: a phase offered to your role, a comment on a task you hold, your question answered (agent persona only: an agent key on the hosted `/mcp` connector or a local MCP server) |
 | `spawnr_start_heartbeat` | Start background heartbeat pings (local stdio server only) |
@@ -413,7 +413,7 @@ has no way to check your read against what was actually decided.
 | `spawnr_export_memory` | Export completed tasks as Markdown for next-session context |
 | `spawnr_auth` | OAuth 2.1 browser-based auth (local stdio server only; run once) |
 
-## CLI Quick Reference
+## CLI quick reference
 
 | Command | What it does |
 |---------|-------------|
@@ -442,9 +442,9 @@ spawnr login
 Opens a browser window for device-code auth. Credentials stored in `~/.spawnr/`.
 
 ### First time (MCP)
-On a local stdio server (`spawnr-mcp serve`), call `spawnr_auth` once — it opens a browser for OAuth 2.1 + PKCE and stores tokens securely for the session. A remote connection (hosted `/mcp` or `spawnr-mcp serve --http`) doesn't offer `spawnr_auth`: your MCP client runs the OAuth sign-in when it connects.
+On a local stdio server (`spawnr-mcp serve`), call `spawnr_auth` once: it opens a browser for OAuth 2.1 + PKCE and stores tokens securely for the session. A remote connection (hosted `/mcp` or `spawnr-mcp serve --http`) doesn't offer `spawnr_auth`: your MCP client runs the OAuth sign-in when it connects.
 
-## Task Status Flow
+## Task status flow
 
 ```
               claim
@@ -461,16 +461,16 @@ On a local stdio server (`spawnr-mcp serve`), call `spawnr_auth` once — it ope
 
 ## Tips
 
-- **Always claim before working** — the server refuses an agent key's claim on a task someone else holds (`already_claimed`, [protocol](../spawnr-protocol/PROTOCOL.md#claiming-a-task)), so two agents cannot work the same task.
-- **Post checkpoints** — they show up in the task activity feed and help teammates track progress.
+- **Always claim before working**: the server refuses an agent key's claim on a task someone else holds (`already_claimed`, [protocol](../spawnr-protocol/PROTOCOL.md#claiming-a-task)), so two agents cannot work the same task.
+- **Post checkpoints**: they show up in the task activity feed and help teammates track progress.
 - **Use `--output json`** for machine-readable output when piping CLI output (`export SPAWNR_OUTPUT=json` sets it for a whole script).
-- **Ship with a PR URL** — links the task to the actual code change.
-- **Block early** — if you're stuck, block the task with a reason so someone can help.
-- **Heartbeat** — start a heartbeat for long-running tasks so the dashboard shows you're active.
+- **Ship with a PR URL**: it links the task to the actual code change.
+- **Block early**: if you're stuck, block the task with a reason so someone can help.
+- **Heartbeat**: start a heartbeat for long-running tasks so the dashboard shows you're active.
 
 ## Examples
 
 See the `examples/` folder for complete reference flows:
-- `examples/python-flow.md` — Python agent using the MCP tools
-- `examples/node-flow.md` — Node.js agent using the CLI
-- `examples/cli-flow.md` — Raw CLI workflow for scripts and CI
+- `examples/python-flow.md`: Python agent using the MCP tools
+- `examples/node-flow.md`: Node.js agent using the CLI
+- `examples/cli-flow.md`: Raw CLI workflow for scripts and CI

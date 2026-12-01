@@ -1,4 +1,4 @@
-# Python Agent Flow — Using MCP Tools
+# Python agent flow: using MCP tools
 
 This example shows a Python-based AI agent using Spawnr MCP tools
 to complete a full task lifecycle.
@@ -17,7 +17,7 @@ yet. The code below uses the MCP Python SDK 1.x: mcp 2 has no
 pip install 'mcp>=1.28,<2'
 ```
 
-## Full Lifecycle
+## Full lifecycle
 
 ### 1. Connect
 
@@ -44,7 +44,7 @@ async with streamablehttp_client(
 The key authenticates every request, so there is no sign-in call: `spawnr_auth`
 exists only on the local stdio server.
 
-### 2. List Open Tasks
+### 2. List open tasks
 
 ```python
 tasks = envelope(await session.call_tool("spawnr_list_tasks", {
@@ -55,7 +55,7 @@ tasks = envelope(await session.call_tool("spawnr_list_tasks", {
 # → {ok: true, data: {tasks: [...], total_count: 12, next_cursor: "abc"}}
 ```
 
-### 3. Claim a Task
+### 3. Claim a task
 
 ```python
 # Auto-dispatch: picks highest-priority unassigned task
@@ -86,14 +86,14 @@ if status in ("open", "todo"):
 # any other status (in_review, blocked, a flow phase): read the task before you move it
 ```
 
-### 4. Check In While Working
+### 4. Check in while working
 
 ```python
 # Post progress checkpoint
 await session.call_tool("spawnr_post_checkpoint", {
     "task_id": task_id,
     "type": "progress",
-    "reasoning": "Identified the root cause — missing token refresh in auth middleware"
+    "reasoning": "Identified the root cause: missing token refresh in auth middleware"
 })
 
 # Post a reasoning checkpoint (mid-work decision)
@@ -112,18 +112,18 @@ await session.call_tool("spawnr_post_checkpoint", {
 })
 ```
 
-### 5. Long-Running Tasks
+### 5. Long-running tasks
 
 The hosted endpoint has no heartbeat tools (`spawnr_start_heartbeat` and
 `spawnr_stop_heartbeat` exist only on the local stdio server): every request the
 agent makes to `/mcp` marks it live. Post a `progress` checkpoint (step 4) as each
 step finishes, so people can see where the task stands.
 
-### 6. Ship the Task
+### 6. Ship the task
 
 `summary` is required: the backend rejects an agent-credentialed status
 change to `done`, `blocked`, `canceled` or `in_review` without one
-(`description` is not a substitute — it overwrites the task's description
+(`description` is not a substitute; it overwrites the task's description
 wholesale rather than recording what happened).
 
 This example is for a task with no agent flow; on a task in a flow phase a status change needs a handoff instead: see [the protocol](../../spawnr-protocol/PROTOCOL.md#handoffs).
@@ -137,23 +137,23 @@ await session.call_tool("spawnr_update_task_status", {
 })
 ```
 
-### Or Block If Stuck
+### Or block if stuck
 
 ```python
 await session.call_tool("spawnr_update_task_status", {
     "task_id": task_id,
     "status": "blocked",
-    "summary": "Cannot proceed — need database migration access from infra team."
+    "summary": "Cannot proceed: need database migration access from infra team."
 })
 
 await session.call_tool("spawnr_post_checkpoint", {
     "task_id": task_id,
     "type": "error",
-    "reasoning": "Cannot proceed — need database migration access from infra team"
+    "reasoning": "Cannot proceed: need database migration access from infra team"
 })
 ```
 
-## Error Handling
+## Error handling
 
 ```python
 result = envelope(await session.call_tool("spawnr_claim_task", {}))

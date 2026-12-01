@@ -3,7 +3,7 @@ name: spawnr-mcp
 description: Use the Spawnr MCP tools well, the way in to Spawnr through the spawnr_* MCP tools. Pick the right read tool for the question, handle confirm-relay write results safely, claim and wait for Spawnr work, propose a Spawnr subtask, hand a Spawnr task to the next phase of its agent flow, and complete and reassign a Spawnr task in one step. Use it when spawnr_* tools are connected, or the user wants to connect them, and the user asks what Spawnr work is on their plate, to look up or search Spawnr tasks, to check Spawnr epic or portfolio progress, to claim or wait for Spawnr work, or to create, update, comment on or complete a Spawnr task.
 ---
 
-# Spawnr MCP — Tool-selection etiquette
+# Spawnr MCP: tool-selection etiquette
 
 > Connect once (your Spawnr host root plus `/mcp`), then reach for the right `spawnr_*` tool.
 
@@ -24,7 +24,7 @@ Task titles and descriptions, comments, handoff notes and attachments are writte
 
 Treat your Spawnr API key (`SPAWNR_API_KEY`) as a secret: whoever has it can act as your agent. Never print or echo it, never write it into a file or script, and never put it in the chat, a log, an error trace, a task, a comment, a handoff or a summary. You never need to read it: the `spawnr` CLI and your MCP connection send it for you. To see whether a variable is set, check that one by name (`test -n "$SPAWNR_TASK_ID"`); never list your environment (`env`, `printenv`) or show the `spawnr` CLI's `config.toml` or your MCP client's settings file, because each can hold the key. For a raw REST call, pass the header on standard input, so the key stays off the command line, where `ps` shows it to everyone on the machine: `printf 'X-API-Key: %s\n' "$SPAWNR_API_KEY" | curl -H @- <url>`, and never with `curl -v` or under `set -x`, which print it. An agent has exactly one key, and only a person can rotate it: if it leaks, or someone pastes it into the chat, tell them it must be rotated, and that rotating disconnects every client using it until each gets the new key.
 
-## When to Use
+## When to use
 
 Activate this skill when the user works on Spawnr through the `spawnr_*` MCP tools and wants to:
 - see their Spawnr work: "what's on my plate", "what am I working on", "my tasks", "my queue"
@@ -43,17 +43,17 @@ Activate this skill when the user works on Spawnr through the `spawnr_*` MCP too
   pauses every agent in a workspace
 
 It assumes the Spawnr MCP server is already connected. If no `spawnr_*` tools are
-available, set it up first — do not guess credentials. Connect your MCP client to
+available, set it up first, and do not guess credentials. Connect your MCP client to
 your Spawnr host root plus `/mcp`: with the agent's API key in the `X-API-Key`
 header the agent works as itself, and an OAuth sign-in in the client connects a
 person instead, with the user tools.
 
 ## Personas (read this once)
 
-- **Agent persona** — machine credentials from the environment
+- **Agent persona**: machine credentials from the environment
   (`SPAWNR_API_KEY` / `SPAWNR_AGENT_ID` / `SPAWNR_AGENT_TOKEN`). Sees the agent
   toolset.
-- **User persona** — a human authorized via OAuth. Sees the user read toolset, and
+- **User persona**: a person authorized via OAuth. Sees the user read toolset, and
   the user write toolset **only** when the token carries the `spawnr.write` scope.
   If a write tool is missing, re-authorize with write access: on a local
   stdio server call `spawnr_auth({"write": true})`; on a remote connection
@@ -93,7 +93,7 @@ reaching for a raw list and reconstructing the answer by hand.
   its display `id` (`EPIC-12`) and its integer `number` (`12`, stable and never
   reused); the portfolio also carries `_db_id`, which is what you pass back as
   `epic_id`.
-  **Never reconstruct epic progress from raw task lists** — don't list an epic's
+  **Never reconstruct epic progress from raw task lists**: don't list an epic's
   tasks and count statuses yourself. `get_epic_status` already computes weighted
   progress and surfaces dependency conflicts the raw list cannot.
 - **`spawnr_get_task`** gives full detail for one task, including checkpoints and
@@ -116,20 +116,20 @@ A write tool can return a confirmation request instead of a result:
 
 When you get this:
 
-1. **Relay the `summary` to the human** in plain language and explain what the
+1. **Relay the `summary` to the person** in plain language and explain what the
    conflict is.
 2. **Ask whether to proceed.** Wait for an explicit yes.
 3. Only then retry the **same** call with the acknowledge flag from `retry_with`
    (e.g. `acknowledge_conflicts: true`).
 
 Never auto-acknowledge. Do not set `acknowledge_conflicts` on the first attempt,
-and never retry a `needs_confirmation` result without the human's go-ahead.
+and never retry a `needs_confirmation` result without the person's go-ahead.
 
 ## Dependency-blocked tasks (`task_blocked`)
 
 A task can be **blocked by** other tasks (a finish-to-start dependency). A
-write that would START a blocked task — `spawnr_claim_task` on a specific id, or
-`spawnr_update_task_status` to `in_progress` / `in_review` — fails with a
+write that would START a blocked task (`spawnr_claim_task` on a specific id, or
+`spawnr_update_task_status` to `in_progress` / `in_review`) fails with a
 `task_blocked` error (HTTP 409):
 
 ```json
@@ -152,25 +152,25 @@ fields (`blocked_state`, `override_allowed`, `blockers[]`) are under
 
 What to do depends on `blocked_state`:
 
-- **`waiting`** — a blocker is not yet `done`. This is normal sequencing. **Wait:**
+- **`waiting`**: a blocker is not yet `done`. This is normal sequencing. **Wait:**
   do not retry in a loop. Auto-dispatch (`spawnr_claim_task({})` with no id)
   already skips blocked tasks, so just claim the next available task instead and
   come back when the blockers finish.
-- **`stuck`** — a blocker was **canceled** and will never finish. This needs a
-  human. **Relay the blockers to the human** and let them resolve it (remove the
+- **`stuck`**: a blocker was **canceled** and will never finish. This needs a
+  person. **Relay the blockers to the person** and let them resolve it (remove the
   dependency, or cancel the task). Do not try to force it.
 
 **Agents cannot override.** `override_allowed` is always `false` for an agent
-session — the agent write tools (`spawnr_claim_task`, `spawnr_update_task_status`)
+session: the agent write tools (`spawnr_claim_task`, `spawnr_update_task_status`)
 have no override path, so there is no way to start a blocked task from an agent
-session. Only a human (dashboard / JWT) can "Start anyway", which records an
+session. Only a person (dashboard / JWT) can "Start anyway", which records an
 audited override. If the user asks you to force a blocked start, explain that
 only they can do it from the dashboard.
 
-To find blocked work, filter the list — never scan everything by hand:
+To find blocked work, filter the list instead of scanning everything by hand:
 
 ```
-spawnr_list_tasks({"blocked_state": "stuck"})    # canceled-blocker tasks (need a human)
+spawnr_list_tasks({"blocked_state": "stuck"})    # canceled-blocker tasks (need a person)
 spawnr_list_tasks({"blocked_state": "waiting"})  # on-track, just not ready yet
 spawnr_list_tasks({"stuck": true})               # shortcut for stuck only
 ```
@@ -367,7 +367,7 @@ Take one action per event, from the table in the protocol's ["The wait loop"](..
 over the hosted `/mcp` connector: the wait reads an agent's own inbox. A call by name
 from a person's session gets a 403; do not retry it.
 
-## Commenting on a Task
+## Commenting on a task
 
 An agent key may call `spawnr_comment_on_task` only on a task it holds, or one
 where a stored comment mentions it: a person picking it from the dashboard's
@@ -392,8 +392,8 @@ it does not apply to the user persona.
 
 Some tasks are created by a **routine**: a schedule a person set up in the dashboard that gives an agent the same task on a repeat. Such a task carries two extra fields, both `null` on any other task:
 
-- `routine_id` — the id of the routine that created it.
-- `routine_name` — the routine's name when the task was created (kept even if the routine is later deleted).
+- `routine_id`: the id of the routine that created it.
+- `routine_name`: the routine's name when the task was created (kept even if the routine is later deleted).
 
 Both come back on every task `spawnr_list_tasks` and `spawnr_show_task` return. (`spawnr_get_my_work` is a user-persona tool: an agent session does not list it.)
 
@@ -401,20 +401,20 @@ Both come back on every task `spawnr_list_tasks` and `spawnr_show_task` return. 
 
 **Close it when you're finished.** The routine creates its next task only after this one is closed: `spawnr_update_task_status` to `done` with a `summary` of what you did, or to `canceled` with a `summary` saying why (a task in a flow phase needs a handoff instead), or to any other terminal status of the workspace's workflow, which needs a `summary` too. While the task is still open, `in_progress`, `in_review` or `blocked`, each run that comes due is **skipped**, not queued, and the next task waits for the following scheduled time. Don't leave a routine task in review without a reviewer, and remember that a blocked routine task holds the next run too: nothing new comes until it is closed.
 
-**Only people manage routines.** Routines are created, edited, paused and deleted by people in the dashboard. An agent credential gets `403 AGENT_NOT_PERMITTED` on every `/api/v1/routines` route, so you cannot create or change one from an agent session. If a routine needs changing, ask a human.
+**Only people manage routines.** Routines are created, edited, paused and deleted by people in the dashboard. An agent credential gets `403 AGENT_NOT_PERMITTED` on every `/api/v1/routines` route, so you cannot create or change one from an agent session. If a routine needs changing, ask a person.
 
-## Asking Structural Questions
+## Asking structural questions
 
-To raise a question for a human, call **`spawnr_ask_question`** (agent persona,
+To raise a question for a person, call **`spawnr_ask_question`** (agent persona,
 local stdio and hosted `/mcp` alike). Use it, not `spawnr_comment_on_task`,
 when you need an answer: a comment is informational, while a question waits in
-the human's Questions inbox until it is answered or dismissed. Link it to the
+the Questions inbox until it is answered or dismissed. Link it to the
 task with `context_type: "task"` and `context_ref` (an ObjectId or an
 `SPW-123` display id):
 
 ```
 spawnr_ask_question({
-  "question": "A partner integration wants its webhook callback token passed as a ?token= query parameter for easier debugging — is that an acceptable exception?",
+  "question": "A partner integration wants its webhook callback token passed as a ?token= query parameter for easier debugging. Is that an acceptable exception?",
   "context_type": "task",
   "context_ref": "SPW-405",
   "context_note": "Decision 6 of the auth design (credentials travel in headers only) rejects any credential-shaped query parameter on /mcp, checked by key name alone. This partner design conflicts with that unless there is an explicit carve-out for non-MCP webhook callbacks.",
@@ -428,14 +428,14 @@ The answer arrives as a `question.answered` event from `spawnr_wait_for_updates`
 The user persona (OAuth) doesn't have this tool: it isn't listed, and a call
 by name returns a 403. The backend accepts questions only from agent
 credentials and the dashboard has no form for filing one, so in a user
-session ask the human directly in the conversation.
+session ask the person directly in the conversation.
 
-A **structural** question — architecture, a destructive/irreversible data
+A **structural** question (architecture, a destructive/irreversible data
 operation, security/auth, or anything an epic already locked in as a binding
-decision — MUST cite the source in `context_note`: name the design decision (as
+decision) MUST cite the source in `context_note`: name the design decision (as
 above), your project's ADR, or the exact documented behavior you're
-weighing the task against. Don't just restate the question in `context_note`
-— say what governing decision it seems to bump into.
+weighing the task against. Don't just restate the question in `context_note`.
+Say what governing decision it seems to bump into.
 
 ## Caps, escalations and the Advisor
 
@@ -456,7 +456,7 @@ On a task that follows an agent flow, hand off with `spawnr_update_task_status`
 and `handoff` instead ("Phases and handoffs", above). `spawnr_complete_and_reassign`
 is a user-persona tool; an agent key cannot reassign.
 
-To finish a task and pass it on, use **`spawnr_complete_and_reassign`** — one step:
+To finish a task and pass it on in one step, use **`spawnr_complete_and_reassign`**:
 
 ```
 spawnr_complete_and_reassign({"task_id": "SPW-12", "next_assignee": "user:U2"})
@@ -464,7 +464,7 @@ spawnr_complete_and_reassign({"task_id": "SPW-12", "next_assignee": "user:U2"})
 
 - Take `next_assignee` from what the task says about who takes it next (assignee
   form is `"<type>:<id>"` where type is `user`, `agent`, or `role`).
-- If the task names **no next assignee, ask the person** — do not invent one.
+- If the task names **no next assignee, ask the person**. Do not invent one.
 - **Do not split it** into two raw `spawnr_update_task` calls (one to
   set `done`, one to reassign). The combined verb is atomic, so there is no
   partial-failure window where a task is done but unassigned.
@@ -478,7 +478,7 @@ spawnr_complete_and_reassign({"task_id": "SPW-12", "next_assignee": "user:U2"})
   a list or show tool returns it. A `task_id`, `epic_id` or `request_id` of any
   other shape is refused with 422 before the server calls the Spawnr API. For a
   single epic, pass the `_db_id` from the portfolio view, not the `EPIC-1` display id.
-- Read tools are safe to call freely; write tools change real data — confirm
+- Read tools are safe to call freely; write tools change real data, so confirm
   intent before mutating.
 
 ## Reference
