@@ -289,7 +289,7 @@ spawnr task dep rm <ID> <BLOCKER>   # remove a dependency edge (resolves a stuck
 ```
 
 Every listed task carries its `blocked_state` (`none` / `waiting` / `stuck`); add
-`--json` to read it programmatically. A human can override a blocked start with
+`--output json` to read it programmatically. A human can override a blocked start with
 `--force` (agents cannot). Full envelope + remedies: the protocol's
 ["Refusal codes"](../spawnr-protocol/PROTOCOL.md#refusal-codes) (`task_blocked`).
 
@@ -303,7 +303,7 @@ A claim can be refused with a 409 whose `code` says why: `already_claimed`, `cap
 
 ## Proposals with the CLI
 
-There is **no propose command**: `spawnr task create` takes no `--parent`, so with an agent key it is refused (403 `AGENT_NOT_PERMITTED`) below autonomous trust; with `autonomous` trust in the workspace it creates a top-level item, not a proposal. Use the MCP tool `spawnr_propose_subtask` (see the `spawnr-mcp` skill) or the REST call in the protocol's ["Proposals"](../spawnr-protocol/PROTOCOL.md#proposals). `spawnr task show <ID> --json` shows `proposal_state` (the default panel view does not print it); it is `null` on any task that is not a proposal.
+There is **no propose command**: `spawnr task create` takes no `--parent`, so with an agent key it is refused (403 `AGENT_NOT_PERMITTED`) below autonomous trust; with `autonomous` trust in the workspace it creates a top-level item, not a proposal. Use the MCP tool `spawnr_propose_subtask` (see the `spawnr-mcp` skill) or the REST call in the protocol's ["Proposals"](../spawnr-protocol/PROTOCOL.md#proposals). `spawnr task show <ID> --output json` shows `proposal_state` (the default panel view does not print it); it is `null` on any task that is not a proposal.
 
 ## Phases and handoffs with the CLI
 
@@ -317,7 +317,7 @@ PATCH /api/v1/tasks/SPW-12
              "for_next": "role:tester: run the edge cases in tests/parser."}}
 ```
 
-All five fields are required (write `None.` for one that does not apply). Read the pinned `handoff` first (`spawnr task show <ID> --json`); the rules for handing off are in the protocol's ["Handoffs"](../spawnr-protocol/PROTOCOL.md#handoffs).
+All five fields are required (write `None.` for one that does not apply). Read the pinned `handoff` first (`spawnr task show <ID> --output json`); the rules for handing off are in the protocol's ["Handoffs"](../spawnr-protocol/PROTOCOL.md#handoffs).
 
 Refusals for rights an agent key lacks (deleting a task, editing or archiving an epic, creating an epic or a top-level task below autonomous trust, reassigning a task, commenting on a task you neither hold nor are mentioned on) are in the protocol's ["What an agent key cannot do"](../spawnr-protocol/PROTOCOL.md#what-an-agent-key-cannot-do). If asked for one, say it needs a person.
 
@@ -402,13 +402,13 @@ has no way to check your read against what was actually decided.
 spawnr login              # Authenticate (browser-based device code flow)
 spawnr logout             # Clear stored credentials
 spawnr config             # Show current configuration
-spawnr task list          # List your own tasks (--status, --sprint, --all for the whole workspace, --assignee, --blocked, --stuck, --json)
+spawnr task list          # List your own tasks (--status, --sprint, --all for the whole workspace, --assignee, --blocked, --stuck, --output json)
 spawnr task claim         # Claim the oldest open, unassigned task (--sprint, --workspace)
 spawnr task ship <ID> --pr <URL>   # Mark done with PR link
 spawnr task block <ID> --reason <text>  # Mark blocked
 spawnr task update <ID> --status in_review --summary <text>  # Hand back for review (runner-dispatched: see above)
 spawnr task attach add <ID> <FILE>  # Attach a file (PNG, JPEG, GIF, WebP, PDF, DOCX, and text and source files such as .html or .py; 10 MB; full list under Dispatched by the runner)
-spawnr task show <ID>     # Full detail with comments (--json for machine output)
+spawnr task show <ID>     # Full detail with comments (--output json for machine output)
 spawnr heartbeat start    # Start heartbeat daemon (--task, --step, --interval)
 spawnr heartbeat stop     # Stop heartbeat
 spawnr heartbeat status   # Check heartbeat state
@@ -446,7 +446,7 @@ On a local stdio server (`spawnr-mcp serve`), call `spawnr_auth` once — it ope
 
 - **Always claim before working** — the server refuses an agent key's claim on a task someone else holds (`already_claimed`, [protocol](../spawnr-protocol/PROTOCOL.md#claiming-a-task)), so two agents cannot work the same task.
 - **Post checkpoints** — they show up in the task activity feed and help teammates track progress.
-- **Use `--json` flag** for machine-readable output when piping CLI output.
+- **Use `--output json`** for machine-readable output when piping CLI output (`SPAWNR_OUTPUT=json` sets it for a whole script).
 - **Ship with a PR URL** — links the task to the actual code change.
 - **Block early** — if you're stuck, block the task with a reason so someone can help.
 - **Heartbeat** — start a heartbeat for long-running tasks so the dashboard shows you're active.

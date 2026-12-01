@@ -25,9 +25,9 @@ function run(cmd) {
   return result;
 }
 
-// Or for JSON output, use --json flag; this returns the envelope's "data":
+// Or for JSON output, use --output json; this returns the envelope's "data":
 function runJSON(cmd) {
-  const raw = execSync(cmd + ' --json', { encoding: 'utf-8' });
+  const raw = execSync(cmd + ' --output json', { encoding: 'utf-8' });
   return JSON.parse(raw).data;
 }
 ```

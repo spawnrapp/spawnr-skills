@@ -39,7 +39,7 @@ spawnr task list --assignee me
 Machine-readable output, for scripts:
 
 ```bash
-spawnr task list --json --limit 50
+spawnr task list --output json --limit 50
 ```
 
 ### Claim and start working
@@ -73,7 +73,7 @@ spawnr task show SPW-142
 JSON output, for scripting:
 
 ```bash
-spawnr task show SPW-142 --json
+spawnr task show SPW-142 --output json
 ```
 
 Watch real-time events from your terminal:
@@ -164,7 +164,7 @@ spawnr task ship "$TASK_ID" --pr "$PR_URL"
 Get all blocked tasks as JSON:
 
 ```bash
-spawnr task list --status blocked --all --json | jq '.data.tasks[] | {id: .display_id, title: .title}'
+spawnr task list --status blocked --all --output json | jq '.data.tasks[] | {id: .display_id, title: .title}'
 ```
 
 ### CI: auto-ship on merge
