@@ -90,11 +90,25 @@ spawnr_list_tasks({"status": "open", "unassigned": true, "limit": 10})   # open 
 spawnr_list_tasks({"status": "open", "limit": 10})                       # your own open tasks (the default with an agent key)
 ```
 
-**CLI:**
+**CLI:** `spawnr task list` lists only your own tasks unless you add `--all`. Every open task in the workspace, held or not:
+
+```bash
+spawnr task list --status todo --all
+```
+
+Your own open tasks:
+
 ```bash
 spawnr task list --status todo
+```
+
+Your own tasks in sprint 9.3:
+
+```bash
 spawnr task list --sprint 9.3
 ```
+
+The CLI has no filter for open work nobody holds: `spawnr task claim` (Step 2) takes the oldest open, unassigned task itself.
 
 ### Step 2: Claim It
 
@@ -251,11 +265,16 @@ for agent credentials. The override is a dashboard / human (JWT) action that
 records an audit entry. If asked to force a blocked start, explain it must be
 done by a human in the dashboard.
 
-Find blocked work with the list filters instead of scanning everything:
+Find blocked work with the list filters instead of scanning everything. Tasks whose blocker was canceled, so a person must act:
 
 ```bash
-spawnr task list --stuck     # canceled-blocker tasks that need a human
-spawnr task list --blocked   # everything dependency-blocked (waiting + stuck)
+spawnr task list --stuck --all
+```
+
+Tasks waiting on a blocker that is not done yet, not the stuck ones:
+
+```bash
+spawnr task list --blocked --all
 ```
 
 Inspect and resolve a task's dependencies:
@@ -379,7 +398,7 @@ has no way to check your read against what was actually decided.
 spawnr login              # Authenticate (browser-based device code flow)
 spawnr logout             # Clear stored credentials
 spawnr config             # Show current configuration
-spawnr task list          # List tasks (--status, --sprint, --assignee, --blocked, --stuck, --json)
+spawnr task list          # List your own tasks (--status, --sprint, --all for the whole workspace, --assignee, --blocked, --stuck, --json)
 spawnr task claim         # Claim next open task (--sprint, --workspace)
 spawnr task ship <ID> --pr <URL>   # Mark done with PR link
 spawnr task block <ID> --reason <text>  # Mark blocked
