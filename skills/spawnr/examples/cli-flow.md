@@ -18,82 +18,114 @@ spawnr config
 
 ### See what's available
 
+All open tasks:
+
 ```bash
-# All open tasks
 spawnr task list --status todo --all
+```
 
-# Tasks in a specific sprint
+Tasks in a specific sprint:
+
+```bash
 spawnr task list --sprint 9.3 --all
+```
 
-# Tasks assigned to you
+Tasks assigned to you:
+
+```bash
 spawnr task list --assignee me
+```
 
-# Machine-readable (for scripts)
+Machine-readable output, for scripts:
+
+```bash
 spawnr task list --json --limit 50
 ```
 
 ### Claim and start working
 
+Claim the oldest open, unassigned task:
+
 ```bash
-# Claim the oldest open, unassigned task
 spawnr task claim
+```
 
-# Claim from a specific sprint
+Or claim from a specific sprint:
+
+```bash
 spawnr task claim --sprint 9.3
+```
 
-# Start heartbeat so the dashboard shows you're active
+Then start the heartbeat, so the dashboard shows you're active:
+
+```bash
 spawnr heartbeat start --task SPW-142 --step "Setting up dev environment"
 ```
 
 ### While working
 
+Check the task's details and comments:
+
 ```bash
-# Check task details + comments
 spawnr task show SPW-142
+```
 
-# JSON output for scripting
+JSON output, for scripting:
+
+```bash
 spawnr task show SPW-142 --json
+```
 
-# Watch real-time events from your terminal
+Watch real-time events from your terminal:
+
+```bash
 spawnr watch --pretty
+```
 
-# Filter to just task status changes
+Filter to just task status changes:
+
+```bash
 spawnr watch --filter task.status_changed
 ```
 
 ### Done? Ship it.
 
-```bash
-# Mark done with a PR URL
-spawnr task ship SPW-142 --pr https://github.com/org/repo/pull/456
+Mark the task done with a PR URL, then stop the heartbeat:
 
-# Stop heartbeat
+```bash
+spawnr task ship SPW-142 --pr https://github.com/org/repo/pull/456
 spawnr heartbeat stop
 ```
 
 ### Stuck? Block it.
 
-```bash
-# Block with a reason (shows up in task activity)
-spawnr task block SPW-142 --reason "API endpoint returns 500 — need infra to check logs"
+Block the task with a reason, which shows up in its activity, then stop the heartbeat:
 
-# Stop heartbeat
+```bash
+spawnr task block SPW-142 --reason "API endpoint returns 500 — need infra to check logs"
 spawnr heartbeat stop
 ```
 
 ### Started by `spawnr runner`? Hand it back.
 
-`SPAWNR_TASK_ID` is set and the task is already yours, so there is no claim. Deliver, then hand back to review (see "Dispatched by the runner" in [SKILL.md](../SKILL.md)):
+`SPAWNR_TASK_ID` is set and the task is already yours, so there is no claim. Deliver, then hand back to review (see "Dispatched by the runner" in [SKILL.md](../SKILL.md)).
+
+Code goes in a PR; a file of an allowed type (PNG, JPEG, GIF, WebP, PDF, DOCX, txt, md, YAML, JSON) is attached to the task:
 
 ```bash
-# Code goes in a PR; a file of an allowed type is attached (PNG, JPEG, GIF, WebP, PDF, DOCX, txt, md, YAML, JSON)
 spawnr task attach add "$SPAWNR_TASK_ID" ./report.pdf
+```
 
-# Hand back; summary is required
+Hand back to review; the summary is required:
+
+```bash
 spawnr task update "$SPAWNR_TASK_ID" --status in_review \
   --summary "Built the report (PDF attached). Tested on the sample data; the empty-month case is untested."
+```
 
-# Or, if stuck
+Or, if you are stuck, block it:
+
+```bash
 spawnr task block "$SPAWNR_TASK_ID" --reason "Needs read access to the billing export"
 ```
 
@@ -129,8 +161,9 @@ spawnr task ship "$TASK_ID" --pr "$PR_URL"
 
 ### Batch status check
 
+Get all blocked tasks as JSON:
+
 ```bash
-# Get all blocked tasks as JSON
 spawnr task list --status blocked --all --json | jq '.data.tasks[] | {id: .display_id, title: .title}'
 ```
 
