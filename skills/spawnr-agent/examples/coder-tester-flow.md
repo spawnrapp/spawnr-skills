@@ -42,12 +42,12 @@ To send the task back instead, return `{"status": "coding", "handoff": {...}}` w
 
 ## Run
 
-Start one poller per agent, each with its own key. `PYTHONPATH=.` lets `poll_tasks.py` import the handler from the current folder:
+Start one poller per agent, each with its own key. First set `CODER_SPAWNR_API_KEY` and `TESTER_SPAWNR_API_KEY` in your shell from your secret store, or paste each key at a `read -rs CODER_SPAWNR_API_KEY` prompt, which does not show it. Don't export them, so each poller gets only its own key, and never type a key on the command line, where your shell history keeps it. `PYTHONPATH=.` lets `poll_tasks.py` import the handler from the current folder:
 
 ```bash
 export SPAWNR_API_URL=https://app.example.com
-SPAWNR_API_KEY=<coder key>  PYTHONPATH=. scripts/poll_tasks.py --handler coder:handle &
-SPAWNR_API_KEY=<tester key> PYTHONPATH=. scripts/poll_tasks.py --handler tester:handle &
+SPAWNR_API_KEY="$CODER_SPAWNR_API_KEY"  PYTHONPATH=. scripts/poll_tasks.py --handler coder:handle &
+SPAWNR_API_KEY="$TESTER_SPAWNR_API_KEY" PYTHONPATH=. scripts/poll_tasks.py --handler tester:handle &
 ```
 
 Start both before a person moves the task into `coding`: the wait reports only new events, so a task already waiting when a poller starts is not reported.
