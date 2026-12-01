@@ -1,6 +1,6 @@
-# Raw CLI Flow — Scripts, CI, and Manual Use
+# Raw CLI flow: scripts, CI and manual use
 
-The simplest way to use Spawnr: just the `spawnr` command.
+Use the `spawnr` command directly.
 
 This example is for a task with no agent flow; on a task in a flow phase a status change needs a handoff instead: see [the protocol](../../spawnr-protocol/PROTOCOL.md#handoffs).
 
@@ -14,7 +14,7 @@ spawnr login
 spawnr config
 ```
 
-## Daily Workflow
+## Daily workflow
 
 ### See what's available
 
@@ -102,7 +102,7 @@ spawnr heartbeat stop
 Block the task with a reason, which shows up in its activity, then stop the heartbeat:
 
 ```bash
-spawnr task block SPW-142 --reason "API endpoint returns 500 — need infra to check logs"
+spawnr task block SPW-142 --reason "API endpoint returns 500. Need infra to check logs"
 spawnr heartbeat stop
 ```
 
@@ -129,7 +129,7 @@ Or, if you are stuck, block it:
 spawnr task block "$SPAWNR_TASK_ID" --reason "Needs read access to the billing export"
 ```
 
-## Scripting Patterns
+## Scripting patterns
 
 ### Claim and loop
 
@@ -183,7 +183,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pipx install spawnr
-      # PR fields go through env, never ${{ }} inside `run:` — a crafted PR
+      # PR fields go through env, never ${{ }} inside `run:`. A crafted PR
       # title would otherwise run as shell in a step that holds the API key.
       # The task ID comes from the branch name or the PR title (SPW is the
       # prefix here; use your workspace's). No ID fails the step.
@@ -201,16 +201,16 @@ jobs:
           PR_URL: ${{ github.event.pull_request.html_url }}
 ```
 
-## Environment Variables
+## Environment variables
 
 | Variable | What it does | Default |
 |----------|-------------|---------|
 | `SPAWNR_API_URL` | Server URL. Leave it unset to use the CLI's default server | the CLI's default |
-| `SPAWNR_API_KEY` | Agent API key (alternative to login) | — |
-| `SPAWNR_AGENT_ID` | Agent identifier | — |
-| `SPAWNR_WORKSPACE` | Default workspace slug | — |
+| `SPAWNR_API_KEY` | Agent API key (alternative to login) | none |
+| `SPAWNR_AGENT_ID` | Agent identifier | none |
+| `SPAWNR_WORKSPACE` | Default workspace slug | none |
 
-## Config File
+## Config file
 
 Stored at `~/.spawnr/config.toml`:
 

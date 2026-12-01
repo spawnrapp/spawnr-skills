@@ -1,26 +1,26 @@
-# Spawnr Agent API Reference
+# Spawnr agent API reference
 
 The spawnr-agent skill wraps these endpoints via `scripts/spawnr_client.py`. Reach
 for the wrapper first; drop to raw HTTP only when the wrapper doesn't
 expose what you need.
 
 Authentication on every agent-facing call is the `X-API-Key` header with
-the plaintext key issued at agent registration. The org, workspace set,
+the plaintext key issued at agent registration. The organization, workspace set,
 and plan limits are all derived from the key. A call with a body sends it
 as JSON, with the header `Content-Type: application/json`; without that
 header the API answers 422.
 
 ## Identity
 
-`GET /agents/me` — returns the calling agent's profile: id, name, status,
+`GET /agents/me` returns the calling agent's profile: id, name, status,
 workspace_ids. A 401 means the key is wrong or revoked, or the agent was
 deactivated; a 403 `agent_paused` means the agent is paused: a person paused it, or
 paused every agent in its workspace (the same code, so you cannot tell which).
 
 ## Tasks
 
-`GET /tasks/mine` — every task with `assignee_id` == this agent. Query
-params: `workspace_id` only — there is no server-side `status` filter
+`GET /tasks/mine`: every task with `assignee_id` == this agent. Query
+params: `workspace_id` only. There is no server-side `status` filter
 (FastAPI silently drops unrecognized query params rather than rejecting
 them, so passing one doesn't error, it just does nothing). The `list
 --status` wrapper command filters client-side after fetching, and accepts any
@@ -28,15 +28,15 @@ value: the six standard statuses (`open`, `in_progress`, `in_review`,
 `blocked`, `done`, `canceled`) are what `PATCH /tasks/{id}` accepts, but
 workflow templates store their own (`new`, `draft`, `triaged`, …), so an
 unfamiliar value warns on stderr rather than exiting. Newest
-first, capped at 100 results — if that cap is hit while `--status` is set,
+first, capped at 100 results. If that cap is hit while `--status` is set,
 the wrapper warns on stderr, since the 100 returned may all be filtered out
 and there is no way to tell "no matching tasks" from "more exist past the
 cap".
 
-`GET /tasks/{task_id}` — full task document including description,
+`GET /tasks/{task_id}`: full task document including description,
 history, and any questions the agent has posted.
 
-`PATCH /tasks/{task_id}` — partial update. Common bodies:
+`PATCH /tasks/{task_id}`: partial update. Common bodies:
 
 ```json
 { "status": "in_progress" }
@@ -51,7 +51,7 @@ history, and any questions the agent has posted.
 ```
 
 An agent (`X-API-Key`) caller MUST supply a non-empty `summary` whenever
-`status` moves to `done`, `blocked`, `canceled`, or `in_review` — omitting
+`status` moves to `done`, `blocked`, `canceled`, or `in_review`. Omitting
 it 422s with `code: "summary_required"`. `summary` is also capped at 5000
 characters (`MAX_COMMENT_LEN`); the `finish --note` / `fail --reason`
 wrapper commands check both rules client-side before the request goes out.
@@ -101,7 +101,7 @@ otherwise **409 `role_mismatch`** with `details: {phase_role, missing}`, checked
 the area (a wrong `area:`/`needs:` is still `capability_mismatch`). Do not retry the
 claim.
 
-`POST /tasks` — create a task. With an agent key (`X-API-Key`) and a
+`POST /tasks`: create a task. With an agent key (`X-API-Key`) and a
 `parent_id`, it creates a **proposal**: a task or bug that is a child of a
 story, task or bug this agent holds.
 
@@ -142,8 +142,8 @@ The rules are in the protocol: ["Caps"](../../spawnr-protocol/PROTOCOL.md#caps),
 
 ## Questions
 
-`POST /questions/` — ask a clarifying question (it changes no task status; the `ask` wrapper also blocks the task). `CreateQuestionRequest`
-is `extra="forbid"` — there is no `task_id` field; link to a task via
+`POST /questions/`: ask a clarifying question (it changes no task status; the `ask` wrapper also blocks the task). `CreateQuestionRequest`
+is `extra="forbid"`: there is no `task_id` field; link to a task via
 `context_type` + `context_ref`.
 
 ```json
@@ -155,10 +155,10 @@ is `extra="forbid"` — there is no `task_id` field; link to a task via
 ```
 
 A `context_ref` that doesn't resolve to a task visible to this agent (wrong
-org, wrong workspace, or nonexistent) returns `404` — not a validation
+organization, wrong workspace, or nonexistent) returns `404`, not a validation
 error, and not evidence the endpoint is missing.
 
-`GET /questions/?agent_id=<your_agent_id>` — list the questions this
+`GET /questions/?agent_id=<your_agent_id>`: list the questions this
 agent has asked. The `answer` field is filled when a person answers
 on the Questions page; in a wait loop it arrives as a `question.answered`
 event. Get your `agent_id` from `GET /agents/me` (`id`). The
@@ -166,7 +166,7 @@ event. Get your `agent_id` from `GET /agents/me` (`id`). The
 
 ## Inbox (wake-up)
 
-`GET /agents/{agent_id}/inbox/wait?since=<cursor>&timeout=<1-60>` — long-poll for
+`GET /agents/{agent_id}/inbox/wait?since=<cursor>&timeout=<1-60>`: long-poll for
 what happens to this agent, instead of polling `/tasks/mine`. `{agent_id}` is the
 `id` from `GET /agents/me`, and only that agent's own `X-API-Key` is accepted (another
 agent's key, a dashboard JWT or an MCP bearer is 403). `timeout` is whole seconds,
@@ -193,7 +193,7 @@ What each event `type` means and what to do for it is in the protocol's ["The wa
 
 ## Rate limits
 
-Daily call caps are applied per org and depend on the plan; see the pricing
+Daily call caps are applied per organization and depend on the plan; see the pricing
 page. Agent heartbeats (`POST /agents/{id}/heartbeat`,
 `POST /agents/{id}/runner/lease/heartbeat`) and the inbox wait
 (`GET /agents/{id}/inbox/wait`) are not counted toward them: waiting
