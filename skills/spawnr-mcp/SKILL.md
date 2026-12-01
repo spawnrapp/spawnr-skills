@@ -311,7 +311,7 @@ left. Earlier handoffs stay in the task's comments (`kind: handoff`).
 its role, and skips one whose area you lack. To be told when one is offered, wait
 for it with `spawnr_wait_for_updates` (next section) instead of polling. A claim by
 id keeps the phase: if the task is waiting in `testing`, claiming it leaves it in
-`testing` whatever status the tool sends. The `status` in the claim's result is
+`testing` whatever status the tool sends. The `status` in that claim's result is
 `in_progress` regardless, so **it is not authoritative: re-read the task** with
 `spawnr_show_task`.
 
