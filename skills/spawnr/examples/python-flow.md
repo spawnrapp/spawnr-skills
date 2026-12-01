@@ -60,7 +60,7 @@ tasks = envelope(await session.call_tool("spawnr_list_tasks", {
 ```python
 # Auto-dispatch: picks highest-priority unassigned task
 claimed = envelope(await session.call_tool("spawnr_claim_task", {}))
-# → {ok: true, data: {task_id: "...", title: "Fix auth bug", assignee_id: "me"}}
+# → {ok: true, data: {task_id: "...", title: "Fix auth bug", assignee_id: "<your agent id>", status: "..."}}
 
 # Or claim a specific task instead:
 # claimed = envelope(await session.call_tool("spawnr_claim_task", {"task_id": "SPW-12"}))
