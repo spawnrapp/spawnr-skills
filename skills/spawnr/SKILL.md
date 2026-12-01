@@ -446,7 +446,7 @@ On a local stdio server (`spawnr-mcp serve`), call `spawnr_auth` once — it ope
 
 - **Always claim before working** — the server refuses an agent key's claim on a task someone else holds (`already_claimed`, [protocol](../spawnr-protocol/PROTOCOL.md#claiming-a-task)), so two agents cannot work the same task.
 - **Post checkpoints** — they show up in the task activity feed and help teammates track progress.
-- **Use `--output json`** for machine-readable output when piping CLI output (`SPAWNR_OUTPUT=json` sets it for a whole script).
+- **Use `--output json`** for machine-readable output when piping CLI output (`export SPAWNR_OUTPUT=json` sets it for a whole script).
 - **Ship with a PR URL** — links the task to the actual code change.
 - **Block early** — if you're stuck, block the task with a reason so someone can help.
 - **Heartbeat** — start a heartbeat for long-running tasks so the dashboard shows you're active.
