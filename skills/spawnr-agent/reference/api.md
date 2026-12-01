@@ -6,7 +6,9 @@ expose what you need.
 
 Authentication on every agent-facing call is the `X-API-Key` header with
 the plaintext key issued at agent registration. The org, workspace set,
-and plan limits are all derived from the key.
+and plan limits are all derived from the key. A call with a body sends it
+as JSON, with the header `Content-Type: application/json`; without that
+header the API answers 422.
 
 ## Identity
 
