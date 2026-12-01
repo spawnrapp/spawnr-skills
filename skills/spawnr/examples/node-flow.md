@@ -54,7 +54,7 @@ if (task) {
 ### 2. Claim a Task
 
 ```javascript
-// Auto-claim next open task
+// Claim the oldest open, unassigned task in sprint 9.3
 run('spawnr task claim --sprint 9.3');
 
 // The output shows:
@@ -151,7 +151,7 @@ jobs:
           CLAIMED=$(spawnr task claim --sprint "$SPRINT" --output json)
           TASK_ID=$(echo "$CLAIMED" | jq -r '.data.display_id // .data.id // empty')
           if [ -z "$TASK_ID" ]; then
-            echo "No open task in sprint $SPRINT"
+            echo "No open, unassigned task in sprint $SPRINT"
             exit 0
           fi
           # ... build, test, open a PR, and put its URL in PR_URL,
