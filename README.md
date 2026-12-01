@@ -131,7 +131,10 @@ server with Claude Code for all your projects (`claude mcp add -s user`);
 `claude mcp get spawnr` shows it. If `spawnr` is already registered, `setup.sh`
 warns and leaves it as it is; to change it, run `claude mcp remove spawnr -s user`
 first. If `claude` is not on your `PATH`, `setup.sh` prints the `claude mcp add`
-command to run later. It reads these variables:
+command to run later. If no `spawnr` is on your `PATH` after the installs,
+`setup.sh` stops before the login with exit code 1: add the folder your
+installer put `spawnr` in to `PATH`, then run `spawnr login`. It reads these
+variables:
 
 | Variable | Meaning |
 |---|---|
