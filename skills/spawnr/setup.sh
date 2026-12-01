@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Spawnr Skill Setup — installs the Spawnr CLI from PyPI and starts `spawnr login`.
 # Run once: bash setup.sh
-# Developers: SPAWNR_LOCAL_DEV=/path/to/AgentTaskTracker installs editable checkouts of the CLI and the MCP server instead, and writes the MCP config.
+# Developers: SPAWNR_LOCAL_DEV=/path/to/AgentTaskTracker installs editable checkouts of the CLI and the MCP server instead, and registers the MCP server with Claude Code.
 set -euo pipefail
 
 BOLD='\033[1m'
@@ -74,64 +74,15 @@ else
     command -v spawnr >/dev/null || die "spawnr is installed, but no spawnr is on your PATH. Add the folder your installer put it in to PATH, then run 'spawnr login'."
 fi
 
-# ── Configure MCP for Claude Code (local dev only) ──────────────────────────
-# Not re-indented on purpose: where this config is written is spawnr-skills#2.
+# ── Register the MCP server with Claude Code (local dev only) ────────────────
 
 if [[ -n "${SPAWNR_LOCAL_DEV:-}" ]]; then
-MCP_CONFIG_DIR="$HOME/.config/claude"
-MCP_CONFIG_FILE="$MCP_CONFIG_DIR/mcp_settings.json"
-
-mkdir -p "$MCP_CONFIG_DIR"
-
-if [[ -f "$MCP_CONFIG_FILE" ]]; then
-    # Check if spawnr is already configured (proper JSON parsing)
-    already_configured=$(python3 -c "
-import json
-with open('$MCP_CONFIG_FILE') as f:
-    config = json.load(f)
-print('yes' if 'spawnr' in config.get('mcpServers', {}) else 'no')
-" 2>/dev/null || echo "no")
-
-    if [[ "$already_configured" == "yes" ]]; then
-        warn "Spawnr MCP server already configured in $MCP_CONFIG_FILE"
+    MCP_ADD=(claude mcp add -s user spawnr -e "SPAWNR_BASE_URL=${SPAWNR_BASE_URL:-http://localhost:8000}" -- spawnr-mcp serve)
+    if command -v claude &>/dev/null; then
+        "${MCP_ADD[@]}" || warn "Claude Code did not add spawnr (its message is above). If spawnr is already registered, 'claude mcp get spawnr' shows it."
     else
-        # Append spawnr to existing config
-        log "Adding spawnr to existing MCP config..."
-        python3 -c "
-import json, sys
-with open('$MCP_CONFIG_FILE') as f:
-    config = json.load(f)
-if 'mcpServers' not in config:
-    config['mcpServers'] = {}
-config['mcpServers']['spawnr'] = {
-    'command': 'spawnr-mcp',
-    'args': ['serve'],
-    'env': {
-        'SPAWNR_BASE_URL': '${SPAWNR_BASE_URL:-http://localhost:8000}'
-    }
-}
-with open('$MCP_CONFIG_FILE', 'w') as f:
-    json.dump(config, f, indent=2)
-print('OK')
-" || warn "Could not auto-configure MCP. Add manually (see below)."
+        warn "Claude Code not found. Register the MCP server later with: ${MCP_ADD[*]}"
     fi
-else
-    # Create new config
-    log "Creating MCP config at $MCP_CONFIG_FILE"
-    cat > "$MCP_CONFIG_FILE" << 'EOF'
-{
-  "mcpServers": {
-    "spawnr": {
-      "command": "spawnr-mcp",
-      "args": ["serve"],
-      "env": {
-        "SPAWNR_BASE_URL": "http://localhost:8000"
-      }
-    }
-  }
-}
-EOF
-fi
 fi
 
 # ── Auth check ───────────────────────────────────────────────────────────────

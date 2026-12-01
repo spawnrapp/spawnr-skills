@@ -126,13 +126,18 @@ agent's API key in the `X-API-Key` header for the agent to work as itself, or
 through the client's OAuth sign-in to connect as yourself.
 
 To work on Spawnr itself, set `SPAWNR_LOCAL_DEV`. `setup.sh` then installs
-editable source checkouts instead, the MCP server included, and writes the MCP
-config to `~/.config/claude/mcp_settings.json`:
+editable source checkouts instead, the MCP server included, and registers that
+server with Claude Code for all your projects (`claude mcp add -s user`);
+`claude mcp get spawnr` shows it. If `spawnr` is already registered, `setup.sh`
+warns and leaves it as it is; to change it, run `claude mcp remove spawnr -s user`
+first. If `claude` is not on your `PATH`, `setup.sh` prints the `claude mcp add`
+command to run later. It reads these variables:
 
 | Variable | Meaning |
 |---|---|
 | `SPAWNR_LOCAL_DEV` | Path to your checkout of the Spawnr app monorepo. `mcp/` and `sdks/python-core/` are installed from it. |
 | `SPAWNR_CLI_LOCAL_DEV` | Path to your `spawnr-cli` checkout. Defaults to `$SPAWNR_LOCAL_DEV/../spawnr-cli`. |
+| `SPAWNR_BASE_URL` | The Spawnr API the MCP server calls. Defaults to `http://localhost:8000`. |
 
 ```bash
 SPAWNR_LOCAL_DEV=/path/to/spawnr-monorepo bash skills/spawnr/setup.sh
