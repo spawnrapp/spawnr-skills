@@ -51,7 +51,9 @@ else
         pipx install spawnr
         BIN="${PIPX_BIN_DIR:-$HOME/.local/bin}"   # pipx's bin folder (pipx 1.0 has no 'pipx environment')
     elif command -v uv &>/dev/null; then
-        uv tool install spawnr
+        # uv 0.2.18 to 0.2.24 exit 1 when spawnr is already installed (spawnr-skills#104): go on when `uv tool list` has it, else exit with uv's code.
+        # No grep -q: under pipefail, grep stopping early could fail the pipeline.
+        uv tool install spawnr || { rc=$?; uv tool list 2>/dev/null | grep -E '^spawnr( |$)' >/dev/null || exit "$rc"; }
         BIN=$(uv tool dir --bin 2>/dev/null || true)
     elif command -v pip3 &>/dev/null || command -v pip &>/dev/null; then
         PIP=$(command -v pip3 || command -v pip)
