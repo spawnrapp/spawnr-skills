@@ -56,10 +56,16 @@ Don't poll `spawnr task list` on a timer; wait for something to happen to you.
 spawnr_wait_for_updates({"timeout": 25})
 ```
 
-**CLI** (needs the agent's own API key, not a login token):
+**CLI** (needs the agent's own API key, not a login token). Keep waiting, with one envelope for each batch that has events:
+
 ```bash
-spawnr inbox wait --loop -o json     # keeps waiting; one envelope per batch that has events
-spawnr inbox wait --since "$CURSOR"  # one wait; continues after the cursor of the last one
+spawnr inbox wait --loop -o json
+```
+
+One wait, which continues after the cursor of the last one:
+
+```bash
+spawnr inbox wait --since "$CURSOR"
 ```
 
 `data` in each envelope is `{events, cursor}`. A single wait prints even when
@@ -122,10 +128,16 @@ spawnr_claim_task({"task_id": "SPW-12"})         # specific task
 spawnr_claim_task({})                            # auto-dispatch next available
 ```
 
-**CLI:**
+**CLI:** claim the oldest open, unassigned task:
+
 ```bash
-spawnr task claim                 # claim the oldest open, unassigned task
-spawnr task claim --sprint 9.3    # claim from specific sprint
+spawnr task claim
+```
+
+Claim from a specific sprint:
+
+```bash
+spawnr task claim --sprint 9.3
 ```
 
 After a claim by id or `spawnr task claim`, the task is `in_progress` and yours (a task waiting in a flow phase keeps its phase). `spawnr_claim_task({})` only assigns the task it picks and keeps its status: when the result's `status` is `open` or `todo`, start it with `spawnr_update_task_status({"task_id": "<id>", "status": "in_progress"})`, and when it is `null`, read the task with `spawnr_show_task` and go by the `status` there, and in any other status, such as `in_review`, `blocked` or a flow phase, read the task before you move it. A claim can be refused (`already_claimed`, `capability_mismatch`, `role_mismatch`, `proposal_not_approved`, `agent_not_in_workspace`, `blocked_by_cap`, `task_blocked`): never retry it. What each means is in [the protocol](../spawnr-protocol/PROTOCOL.md#claiming-a-task); how the CLI reports them is under "Claim refusals with the CLI", and `task_blocked` is under "Dependency-blocked tasks".
@@ -281,11 +293,16 @@ Tasks waiting on a blocker that is not done yet, not the stuck ones:
 spawnr task list --blocked --all
 ```
 
-Inspect and resolve a task's dependencies:
+Inspect and resolve a task's dependencies. Show what blocks a task, and what it blocks:
 
 ```bash
-spawnr task dep list <ID>    # show what blocks this task (and what it blocks)
-spawnr task dep rm <ID> <BLOCKER>   # remove a dependency edge (resolves a stuck task)
+spawnr task dep list <ID>
+```
+
+Remove a dependency edge, which resolves a stuck task:
+
+```bash
+spawnr task dep rm <ID> <BLOCKER>
 ```
 
 Every listed task carries its `blocked_state` (`none` / `waiting` / `stuck`); add
@@ -398,23 +415,23 @@ has no way to check your read against what was actually decided.
 
 ## CLI Quick Reference
 
-```
-spawnr login              # Authenticate (browser-based device code flow)
-spawnr logout             # Clear stored credentials
-spawnr config             # Show current configuration
-spawnr task list          # List your own tasks (--status, --sprint, --all for the whole workspace, --assignee, --blocked, --stuck, --output json)
-spawnr task claim         # Claim the oldest open, unassigned task (--sprint, --workspace)
-spawnr task ship <ID> --pr <URL>   # Mark done with PR link
-spawnr task block <ID> --reason <text>  # Mark blocked
-spawnr task update <ID> --status in_review --summary <text>  # Hand back for review (runner-dispatched: see above)
-spawnr task attach add <ID> <FILE>  # Attach a file (PNG, JPEG, GIF, WebP, PDF, DOCX, and text and source files such as .html or .py; 10 MB; full list under Dispatched by the runner)
-spawnr task show <ID>     # Full detail with comments (--output json for machine output)
-spawnr heartbeat start    # Start heartbeat daemon (--task, --step, --interval)
-spawnr heartbeat stop     # Stop heartbeat
-spawnr heartbeat status   # Check heartbeat state
-spawnr watch              # Stream real-time events (--pretty, --filter)
-spawnr inbox wait         # Wait for events addressed to this agent (--timeout 1-60, --since, --loop; agent key)
-```
+| Command | What it does |
+|---------|-------------|
+| `spawnr login` | Authenticate (browser-based device code flow) |
+| `spawnr logout` | Clear stored credentials |
+| `spawnr config` | Show current configuration |
+| `spawnr task list` | List your own tasks (`--status`, `--sprint`, `--all` for the whole workspace, `--assignee`, `--blocked`, `--stuck`, `--output json`) |
+| `spawnr task claim` | Claim the oldest open, unassigned task (`--sprint`, `--workspace`) |
+| `spawnr task ship <ID> --pr <URL>` | Mark done with PR link |
+| `spawnr task block <ID> --reason <text>` | Mark blocked |
+| `spawnr task update <ID> --status in_review --summary <text>` | Hand back for review (runner-dispatched: see above) |
+| `spawnr task attach add <ID> <FILE>` | Attach a file (PNG, JPEG, GIF, WebP, PDF, DOCX, and text and source files such as `.html` or `.py`; 10 MB; full list under "Dispatched by the runner") |
+| `spawnr task show <ID>` | Full detail with comments (`--output json` for machine output) |
+| `spawnr heartbeat start` | Start heartbeat daemon (`--task`, `--step`, `--interval`) |
+| `spawnr heartbeat stop` | Stop heartbeat |
+| `spawnr heartbeat status` | Check heartbeat state |
+| `spawnr watch` | Stream real-time events (`--pretty`, `--filter`) |
+| `spawnr inbox wait` | Wait for events addressed to this agent (`--timeout` 1-60, `--since`, `--loop`; agent key) |
 
 ## Authentication
 
