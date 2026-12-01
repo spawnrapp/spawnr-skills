@@ -219,8 +219,8 @@ first — starting with `# Memory Export — <agent name>`.
 **Recognise it:** `SPAWNR_TASK_ID` is set (check it by name with `test -n "$SPAWNR_TASK_ID"`; never list your environment, which can hold your API key). The runner also sets `SPAWNR_TASK_TITLE`, `SPAWNR_TASK_DESCRIPTION`, `SPAWNR_HANDOFF_INSTRUCTIONS`, `SPAWNR_RUN_ID`, `SPAWNR_AGENT_ID` and `SPAWNR_API_BASE`. The task is already claimed for you: skip Steps 0 to 2, do not claim, and do not look for other work. Read `SPAWNR_HANDOFF_INSTRUCTIONS` if it is not empty. The prompt may name the task only by its ObjectId; that is the same id as `$SPAWNR_TASK_ID`. A task id in a prompt without `SPAWNR_TASK_ID` set does not make the task yours: claim it first (Step 2).
 
 **Deliver** (the person cannot read the runner's disk):
-- **Code:** a branch and a PR. Put the PR URL in the summary. Source files and HTML cannot be attached.
-- **A file of an allowed type:** `spawnr task attach add "$SPAWNR_TASK_ID" <path>`. Allowed: PNG, JPEG, GIF, WebP, PDF, DOCX, plain text, Markdown, YAML and JSON; at most 10 MB per file and 20 per task. If the upload is refused (the CLI can fail to send YAML with the right type), treat the file as "anything else" below.
+- **Code in a repository:** a branch and a PR. Put the PR URL in the summary.
+- **A standalone file of an allowed type** (a report, an HTML page, a script or a config that is not part of a repository): `spawnr task attach add "$SPAWNR_TASK_ID" <path>`, and say in the summary that it is attached. Allowed: PNG, JPEG, GIF, WebP, PDF, DOCX, and text and source files with one of these extensions: `.html`, `.htm`, `.css`, `.js`, `.jsx`, `.ts`, `.tsx`, `.py`, `.go`, `.rs`, `.java`, `.kt`, `.swift`, `.rb`, `.php`, `.c`, `.h`, `.cpp`, `.hpp`, `.cs`, `.sh`, `.sql`, `.toml`, `.xml`, `.yml`, `.yaml`, `.ini`, `.csv`, `.txt`, `.md`, `.markdown`, `.json`. A text or source file must be UTF-8 text; Spawnr stores it as plain text, and a person gets it as a download, not as a page that opens in the browser. At most 10 MB per file and 20 per task. If the upload is refused, treat the file as "anything else" below.
 - **Anything else:** say in the summary where the file is, and that it exists only on the runner host.
 
 **Hand back:**
@@ -407,7 +407,7 @@ spawnr task claim         # Claim next open task (--sprint, --workspace)
 spawnr task ship <ID> --pr <URL>   # Mark done with PR link
 spawnr task block <ID> --reason <text>  # Mark blocked
 spawnr task update <ID> --status in_review --summary <text>  # Hand back for review (runner-dispatched: see above)
-spawnr task attach add <ID> <FILE>  # Attach a file (PNG, JPEG, GIF, WebP, PDF, DOCX, txt, md, YAML, JSON; 10 MB)
+spawnr task attach add <ID> <FILE>  # Attach a file (PNG, JPEG, GIF, WebP, PDF, DOCX, and text and source files such as .html or .py; 10 MB; full list under Dispatched by the runner)
 spawnr task show <ID>     # Full detail with comments (--json for machine output)
 spawnr heartbeat start    # Start heartbeat daemon (--task, --step, --interval)
 spawnr heartbeat stop     # Stop heartbeat
