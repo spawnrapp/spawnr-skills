@@ -459,7 +459,7 @@ is a user-persona tool; an agent key cannot reassign.
 To finish a task and pass it on, use **`spawnr_complete_and_reassign`** — one step:
 
 ```
-spawnr_complete_and_reassign({"task_id": "T1", "next_assignee": "user:U2"})
+spawnr_complete_and_reassign({"task_id": "SPW-12", "next_assignee": "user:U2"})
 ```
 
 - Take `next_assignee` from what the task says about who takes it next (assignee
@@ -474,8 +474,10 @@ spawnr_complete_and_reassign({"task_id": "T1", "next_assignee": "user:U2"})
 - Recommended path for "what's on my plate, then pass X on":
   `spawnr_get_my_work` → `spawnr_complete_and_reassign` (user persona). Not search + raw status
   updates.
-- IDs are raw ObjectIds, not display ids. For a single epic, pass the `_db_id`
-  from the portfolio view, not the `EPIC-1` display id.
+- Pass a task as its `id` (an ObjectId) or its `display_id`, such as `SPW-12`, as
+  a list or show tool returns it. A `task_id`, `epic_id` or `request_id` of any
+  other shape is refused with 422 before the server calls the Spawnr API. For a
+  single epic, pass the `_db_id` from the portfolio view, not the `EPIC-1` display id.
 - Read tools are safe to call freely; write tools change real data — confirm
   intent before mutating.
 

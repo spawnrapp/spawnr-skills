@@ -118,7 +118,7 @@ The CLI has no filter for open work nobody holds: `spawnr task claim` (Step 2) t
 
 **MCP:**
 ```
-spawnr_claim_task({"task_id": "01HXTASK..."})   # specific task
+spawnr_claim_task({"task_id": "SPW-12"})         # specific task
 spawnr_claim_task({})                            # auto-dispatch next available
 ```
 
