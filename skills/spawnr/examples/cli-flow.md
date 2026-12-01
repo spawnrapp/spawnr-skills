@@ -110,7 +110,7 @@ spawnr heartbeat stop
 
 `SPAWNR_TASK_ID` is set and the task is already yours, so there is no claim. Deliver, then hand back to review (see "Dispatched by the runner" in [SKILL.md](../SKILL.md)).
 
-Code goes in a PR; a file of an allowed type (PNG, JPEG, GIF, WebP, PDF, DOCX, txt, md, YAML, JSON) is attached to the task:
+Code goes in a PR; a file of an allowed type (PNG, JPEG, GIF, WebP, PDF, DOCX, and text and source files such as `.html` or `.py`; "Dispatched by the runner" in [SKILL.md](../SKILL.md) lists every extension) is attached to the task:
 
 ```bash
 spawnr task attach add "$SPAWNR_TASK_ID" ./report.pdf
