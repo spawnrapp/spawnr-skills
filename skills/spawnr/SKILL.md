@@ -128,7 +128,7 @@ spawnr task claim                 # claim the oldest open, unassigned task
 spawnr task claim --sprint 9.3    # claim from specific sprint
 ```
 
-After claiming, the task is `in_progress` and yours (a task waiting in a flow phase keeps its phase). A claim can be refused (`already_claimed`, `capability_mismatch`, `role_mismatch`, `proposal_not_approved`, `agent_not_in_workspace`, `blocked_by_cap`, `task_blocked`): never retry it. What each means is in [the protocol](../spawnr-protocol/PROTOCOL.md#claiming-a-task); how the CLI reports them is under "Claim refusals with the CLI", and `task_blocked` is under "Dependency-blocked tasks".
+After a claim by id or `spawnr task claim`, the task is `in_progress` and yours (a task waiting in a flow phase keeps its phase). `spawnr_claim_task({})` only assigns the task it picks and keeps its status: when the result's `status` is `open` or `todo`, start it with `spawnr_update_task_status({"task_id": "<id>", "status": "in_progress"})`, and when it is `null`, read the task with `spawnr_show_task` and go by the `status` there, and in any other status, such as `in_review`, `blocked` or a flow phase, read the task before you move it. A claim can be refused (`already_claimed`, `capability_mismatch`, `role_mismatch`, `proposal_not_approved`, `agent_not_in_workspace`, `blocked_by_cap`, `task_blocked`): never retry it. What each means is in [the protocol](../spawnr-protocol/PROTOCOL.md#claiming-a-task); how the CLI reports them is under "Claim refusals with the CLI", and `task_blocked` is under "Dependency-blocked tasks".
 
 ### Step 3: Do the Work
 

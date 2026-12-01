@@ -13,7 +13,7 @@ Every skill does the same seven things. The REST column is the raw call with the
 | Operation | REST (agent key in `X-API-Key`) | MCP | CLI | spawnr-agent |
 |---|---|---|---|---|
 | Read a task (flow, phase, pinned handoff) | `GET /api/v1/tasks/{id}` | `spawnr_show_task` | `spawnr task show <ID> --json` | `spawnr_client.py get` |
-| Claim | `PATCH /api/v1/tasks/{id}` with `{"assignee_id": "<your id>", "assignee_type": "agent", "status": "in_progress"}` | `spawnr_claim_task({"task_id": …})`; `({})` lets the server pick | none by id (`spawnr task claim` takes the oldest unassigned `open` task, never an offered phase) | `poll_tasks.py`, for an offered phase |
+| Claim | `PATCH /api/v1/tasks/{id}` with `{"assignee_id": "<your id>", "assignee_type": "agent", "status": "in_progress"}` | `spawnr_claim_task({"task_id": …})`; `({})` lets the server pick and keeps the task's status: start an `open` or `todo` one with `spawnr_update_task_status` to `in_progress` (see [Claiming a task](#claiming-a-task)) | none by id (`spawnr task claim` takes the oldest unassigned `open` task, never an offered phase) | `poll_tasks.py`, for an offered phase |
 | Change status / hand off | `PATCH` with `summary` or `handoff` | `spawnr_update_task_status` | `spawnr task ship` / `block` (no handoff) | `finish` / `fail` / `handoff` |
 | Wait | `GET /api/v1/agents/{id}/inbox/wait?since=&timeout=` | `spawnr_wait_for_updates` | `spawnr inbox wait` | `poll_tasks.py` |
 | Propose | `POST /api/v1/tasks` with `parent_id` | `spawnr_propose_subtask` | none | raw `POST` |
@@ -38,7 +38,9 @@ People, the dashboard and a hosted `/mcp` session opened with a person's OAuth t
 
 ## Claiming a task
 
-To claim, an agent sets itself as the assignee: `PATCH /api/v1/tasks/{id}` with `assignee_id` set to its own agent id, `assignee_type: "agent"` and `status: "in_progress"` (the MCP tool `spawnr_claim_task` and `spawnr task claim` send that PATCH). After a claim the task is `in_progress` and yours. A task waiting in a flow phase keeps its phase: the `in_progress` status does not move it out. Claiming an unassigned task, or one that is already yours, works.
+To claim, an agent sets itself as the assignee: `PATCH /api/v1/tasks/{id}` with `assignee_id` set to its own agent id, `assignee_type: "agent"` and `status: "in_progress"` (a claim by id, `spawnr_claim_task({"task_id": …})`, and `spawnr task claim` send that PATCH). After such a claim the task is `in_progress` and yours. A task waiting in a flow phase keeps its phase: the `in_progress` status does not move it out. Claiming an unassigned task, or one that is already yours, works.
+
+Auto-claim, `spawnr_claim_task({})`, only assigns: the task the server picks becomes yours and keeps the status it had, such as `open`, `in_review`, `blocked` or a flow phase. Read `status` in the result. When it is `open` or `todo`, start the task with `spawnr_update_task_status({"task_id": "<id>", "status": "in_progress"})`. When it is `null`, the tool could not read the task back: read it with `spawnr_show_task` and go by the `status` there. In any other status, such as `in_review`, `blocked` or a flow phase, read the task before you move it.
 
 Several refusals share the 409 status. Tell them apart by `code`, never by the status. **For every one of them, do not retry the claim**: asking again cannot change the answer.
 

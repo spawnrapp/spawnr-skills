@@ -69,6 +69,21 @@ if not claimed["ok"]:
     # no task to take (404) or a refusal such as 409 already_claimed: the task is not yours
     raise SystemExit(f"Claim failed: {claimed['error']}")
 task_id = claimed["data"]["task_id"]
+
+# Auto-dispatch assigns the task but keeps its status: start it when it is open or todo
+status = claimed["data"]["status"]
+if status is None:
+    # the tool could not read the task back after the claim: read it now
+    shown = envelope(await session.call_tool("spawnr_show_task", {"task_id": task_id}))
+    if not shown["ok"]:
+        raise SystemExit(f"Read failed: {shown['error']}")
+    status = shown["data"]["status"]
+if status in ("open", "todo"):
+    await session.call_tool("spawnr_update_task_status", {
+        "task_id": task_id,
+        "status": "in_progress"
+    })
+# any other status (in_review, blocked, a flow phase): read the task before you move it
 ```
 
 ### 4. Check In While Working
