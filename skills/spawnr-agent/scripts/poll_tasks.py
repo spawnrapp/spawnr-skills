@@ -224,7 +224,7 @@ def _list_actionable_tasks(
         sys.stderr.write(
             f"poll_tasks: skipping task {task_id}: dependency-blocked "
             f"({t.get('blocked_state')}) by {len(blocker_ids)} unresolved "
-            f"blocker(s) {blocker_ids} — the backend's execution gate would "
+            f"blocker(s) {blocker_ids}. The backend's execution gate would "
             "409 the claim and an agent can never force past it. "
             f"Left at {t.get('status')!r} (not advanced through intermediate "
             "statuses).\n"
@@ -712,7 +712,7 @@ def _outcome_path(
 # The decision (not this poller's to re-litigate): auto-walking to a
 # terminal status is explicitly REJECTED. On `bug/default` the only terminal
 # reachable from `fixing` is through `in_review`, so auto-closing would mean
-# an agent closing its own bug with no human review, and choosing between
+# an agent closing its own bug with no review by a person, and choosing between
 # `closed`/`wont_fix` risks marking a FIXED bug won't-fix. Instead: hand the
 # task off to a human by moving it to the workflow's own review/handoff
 # status — the last "active"-category stop before a "done"-category one.
@@ -912,10 +912,10 @@ def _handoff_summary(outcome: dict, handoff_target: str) -> str:
     if not body:
         body = f"Recorded by spawnr-agent poll_tasks: {unresolved_status}."
     text = (
-        f"[Outcome: {unresolved_status}] Handed off to '{handoff_target}' for "
-        "human review — a person has to take the last step: this agent "
-        f"cannot move it to a status for '{unresolved_status}' (the workflow "
-        "has none, has more than one, or lets only a person make the move). "
+        f"[Outcome: {unresolved_status}] Moved to '{handoff_target}' for a "
+        "person to finish: this agent cannot move it to a status for "
+        f"'{unresolved_status}' (the workflow has none, has more than one, or "
+        "lets only a person make the move). "
         f"{body}"
     )
     return text[:_MAX_TASK_SUMMARY_LEN]
@@ -1305,7 +1305,7 @@ def _work_task(task: dict, handler: Callable[[dict], dict]) -> None:
     # should look at it, which is true whether the handler succeeded or
     # failed. Auto-walking further, to a terminal status, is deliberately
     # NOT done — see the block comment above for why (an agent would be
-    # closing its own bug with no human review, and guessing `closed` vs
+    # closing its own bug with no review by a person, and guessing `closed` vs
     # `wont_fix` risks misrepresenting a fixed bug as won't-fix).
     #
     # Only when NEITHER a direct path NOR a handoff exists (no built-in
@@ -1342,7 +1342,7 @@ def _work_task(task: dict, handler: Callable[[dict], dict]) -> None:
             sys.stderr.write(
                 f"poll_tasks: task {task_id}: no transition this agent may "
                 f"take to '{outcome.get('status')}' in its workflow, and no "
-                "workflow handoff status is reachable either; recording "
+                "status for a person to finish it is reachable either; recording "
                 f"the outcome as a comment only. Status stays "
                 f"'{claimed_status}'.\n"
             )
@@ -1399,8 +1399,8 @@ def _work_task(task: dict, handler: Callable[[dict], dict]) -> None:
         # the safety net — never both, and never neither.
         sys.stderr.write(
             f"poll_tasks: task {task_id}: no transition this agent may take "
-            f"to '{outcome.get('status')}' in its workflow; attempting handoff "
-            f"to '{handoff_target}' for human review instead of leaving it "
+            f"to '{outcome.get('status')}' in its workflow; moving it to "
+            f"'{handoff_target}' for a person to finish instead of leaving it "
             f"at '{claimed_status}'.\n"
         )
         try:
@@ -1413,11 +1413,10 @@ def _work_task(task: dict, handler: Callable[[dict], dict]) -> None:
             )
         except SystemExit:
             sys.stderr.write(
-                f"poll_tasks: task {task_id}: handoff to '{handoff_target}' "
-                "failed (see the error above); falling back to recording "
-                "the outcome as a comment only, exactly like the pre-#1247 "
-                "behaviour — the task's status may not reflect the intended "
-                "handoff, but the summary must not be lost.\n"
+                f"poll_tasks: task {task_id}: the move to '{handoff_target}' "
+                "failed (see the error above); recording the outcome as a "
+                "comment only. The task's status may not show the intended "
+                "move, but the summary is kept.\n"
             )
             if outcome.get("summary"):
                 _request("PATCH", f"/tasks/{task_id}", {"summary": outcome["summary"]})
@@ -1445,7 +1444,7 @@ def _work_task_safely(task: dict, handler: Callable[[dict], dict]) -> None:
     except SystemExit:
         sys.stderr.write(
             f"poll_tasks: task {task_id} failed unrecoverably (see the error "
-            "above) — skipping it and continuing to the next task rather "
+            "above); skipping it and continuing to the next task rather "
             "than exiting the worker.\n"
         )
 
@@ -1509,7 +1508,7 @@ def _wait_and_claim(me: str, cursor: Optional[str], wait_s: int) -> Optional[str
             sys.stderr.write(
                 f"poll_tasks: inbox event {event.get('type')} for task "
                 f"{(event.get('data') or {}).get('task_id')} failed unrecoverably (see the "
-                "error above) — skipping it and continuing.\n"
+                "error above); skipping it and continuing.\n"
             )
     return resp.get("cursor") or cursor
 
