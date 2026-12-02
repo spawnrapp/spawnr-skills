@@ -809,6 +809,15 @@ class TestEnsureSummary:
         assert outcome.get("summary"), "outcome PATCH reached the API without a summary"
 
 
+def test_handoff_summary_names_the_move_for_a_person_and_keeps_the_summary():
+    """#141: the summary says a person finishes the task and ends with the handler's summary."""
+    assert pt._handoff_summary({"status": "done", "summary": "x"}, "fixing") == (
+        "[Outcome: done] Moved to 'fixing' for a person to finish: this agent "
+        "cannot move it to a status for 'done' (the workflow has none, has more "
+        "than one, or lets only a person make the move). x"
+    )
+
+
 class TestPhasedTasks:
     """US-031.5: a task the agent holds in an agent-flow phase is not claimed again;
     the handler runs and ONE PATCH moves it on with the handoff the server requires."""
