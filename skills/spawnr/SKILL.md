@@ -226,7 +226,9 @@ All three return the same Markdown document, which starts with
 
 ## Dispatched by the runner
 
-`spawnr runner` starts you headless (for example `claude -p -- <task title>`) and nobody is watching the terminal. The person who dispatched the task sees only what you put on the task, so deliver there and hand the task back before you exit.
+`spawnr runner` starts you headless and nobody is watching the terminal. The person who dispatched the task sees only what you put on the task, so deliver there and hand the task back before you exit.
+
+The command `spawnr runner` suggests pinning is `claude -p -- "Spawnr task $SPAWNR_TASK_ID: $SPAWNR_TASK_TITLE. Follow the spawnr skill to deliver and hand it back."`. A prompt that is only the task title may not load this skill: when this was checked with Claude Code headless on 2026-12-04 (one run each), neither the title alone nor the task id and title loaded it.
 
 **Recognise it:** `SPAWNR_TASK_ID` is set (check it by name with `test -n "$SPAWNR_TASK_ID"`; never list your environment, which can hold your API key). The runner also sets `SPAWNR_TASK_TITLE`, `SPAWNR_TASK_DESCRIPTION`, `SPAWNR_HANDOFF_INSTRUCTIONS`, `SPAWNR_RUN_ID`, `SPAWNR_AGENT_ID` and `SPAWNR_API_BASE`. The task is already claimed for you: skip Steps 0 to 2, do not claim, and do not look for other work. Read `SPAWNR_HANDOFF_INSTRUCTIONS` if it is not empty. The prompt may name the task only by its ObjectId; that is the same id as `$SPAWNR_TASK_ID`. A task id in a prompt without `SPAWNR_TASK_ID` set does not make the task yours: claim it first (Step 2).
 
