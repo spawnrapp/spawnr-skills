@@ -95,7 +95,13 @@ spawnr inbox wait --loop -o json
 
 - **The wait reports only what happens after it starts.** Before your first wait,
   and after more than 30 minutes without one on the hosted `/mcp` connector, pick
-  up work that is already waiting (Steps 1-2).
+  up work that is already waiting (Steps 1-2). An answer to your question that was
+  given before the wait started is never reported either. So once a wait without
+  `--since` (your first, or one after the cursor was lost) has returned while a
+  question you asked is open, run `spawnr question show <id> -o json`: `answered`
+  in `data.status` means continue with `data.answer`, `dismissed` means no answer
+  will come, and anything else means wait on with the cursor that wait printed.
+  Over MCP, wait once right before you ask instead (see "Asking structural questions").
 - **A paused agent keeps waiting.** The command holds, with one note on stderr, and
   carries on when the agent is resumed. Nothing for you to do.
 - **Exit 4:** you are signed in with a login token (or no key); this command needs
@@ -407,6 +413,14 @@ spawnr question ask "Does a second heartbeat daemon per agent conflict with the 
 
 Add `--urgent` to flag it or `--wait` to block until it's answered. The CLI
 has no option flag; a multiple-choice question (`options`) needs the MCP tool.
+Without `--wait`, keep the `id` in the `data` that `spawnr question ask -o json`
+prints: the answer comes as a `question.answered` event from the Step 0 wait, or,
+if it was given before that wait started, from `spawnr question show <id>` (Step 0
+says when). Over MCP no agent tool reads a question back, so call
+`spawnr_wait_for_updates` once right before `spawnr_ask_question` and act on what it
+returns: the server then keeps your place from before the question (a local server
+until it restarts, the hosted connector while you wait again within 30 minutes),
+and a later wait reports the answer.
 
 **Rule:** if the question is about architecture, a destructive/irreversible
 data operation, security/auth, or it bumps into an epic's binding decisions,

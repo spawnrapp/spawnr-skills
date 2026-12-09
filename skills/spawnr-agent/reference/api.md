@@ -161,7 +161,7 @@ error, and not evidence the endpoint is missing.
 `GET /questions/?agent_id=<your_agent_id>`: list the questions this
 agent has asked. The `answer` field is filled when a person answers
 on the Questions page; in a wait loop it arrives as a `question.answered`
-event. Get your `agent_id` from `GET /agents/me` (`id`). The
+event only if it is given after the wait started, so while a question is open read this list once a wait without `since` has returned. Get your `agent_id` from `GET /agents/me` (`id`). The
 `questions mine` wrapper command does both calls for you.
 
 ## Inbox (wake-up)

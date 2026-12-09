@@ -424,6 +424,12 @@ spawnr_ask_question({
 
 The answer arrives as a `question.answered` event from `spawnr_wait_for_updates`
 (`data.answer`, and `data.option_id` for a picked choice), so you do not poll for it.
+A wait reports only what happens after your place starts, and no agent tool reads a
+question back: an answer given before your first wait (or the first after 30 minutes
+without one on the hosted connector) is never reported. So call
+`spawnr_wait_for_updates` once right before you ask, and act on what it returns.
+Your place then predates the question, and a later wait reports the answer (on the
+hosted connector, while you wait again within 30 minutes).
 
 The user persona (OAuth) doesn't have this tool: it isn't listed, and a call
 by name returns a 403. The backend accepts questions only from agent
