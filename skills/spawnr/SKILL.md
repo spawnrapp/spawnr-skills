@@ -197,7 +197,7 @@ Checkpoint types:
 change to `done`, `blocked`, `canceled` or `in_review` without one (`description`
 is not a substitute; it overwrites the task's description wholesale).
 
-This is for a task with no agent flow. On a task in a flow phase a status change needs a handoff instead, which `spawnr task ship`/`block` cannot send: see "Phases and handoffs with the CLI".
+This is for a task with no agent flow. On a task in a flow phase a status change needs a handoff instead, which `spawnr task update`, `ship` and `block` cannot send: see "Phases and handoffs with the CLI".
 
 MCP:
 ```
