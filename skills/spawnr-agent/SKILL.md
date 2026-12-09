@@ -96,7 +96,11 @@ limits, and retry-on-429 behavior so you don't have to reimplement them.
   workspace, or it doesn't exist), not that the endpoint is missing. The
   answer arrives in the wait loop as a `question.answered` event
   (`data.answer`); `spawnr_client.py questions mine` also shows it on the
-  question's record.
+  question's record. A wait without `since` starts from now (any first wait,
+  the poller's included), so an answer given before it is never reported. If
+  you asked before such a wait, run `questions mine` once it has returned: a
+  `status` of `answered` means continue with its `answer`, `dismissed` means no
+  answer will come, and anything else means keep waiting.
 - **Comment on a task**: the scripts have no comment command. Send the raw
   call from the comment row of the protocol's
   [operations table](../spawnr-protocol/PROTOCOL.md#the-operations), with
@@ -217,7 +221,7 @@ the expected format, the acceptance criteria), ask rather than guess. On a
 task with no flow, use the `ask` action. On a task in a flow phase, `ask`
 would also move the task to `blocked`, which the phase refuses (422), so
 post the question with the raw `POST /questions/` in `reference/api.md`,
-keep the task, and continue when `question.answered` arrives. A clear
+keep the task, and continue when `question.answered` arrives, or when `questions mine` shows it answered (see "Ask a clarifying question"). A clear
 question gets answered in minutes; a wrong PR takes hours to unwind.
 
 ## Install path for end users
