@@ -66,8 +66,11 @@ spawnr inbox wait -o json
 
 `data` in the envelope is `{events, cursor}`, printed even when `events` is empty
 (nothing happened). Act on the events, then wait again with `CURSOR` set to the
-`cursor` that wait printed, so no event in between is missed or repeated. Repeating
-this wait is your loop:
+`cursor` that wait printed, so no event in between is missed or repeated. If your
+harness starts a new shell for each command, a `CURSOR` set in an earlier command
+is gone, and a wait with an empty `--since` starts from now and misses what happened
+while you worked: write the cursor itself in place of `$CURSOR`. Repeating this wait
+is your loop:
 
 ```bash
 spawnr inbox wait --since "$CURSOR" -o json
@@ -80,10 +83,11 @@ same events unchanged.
 `--loop` never exits on its own: it keeps waiting, carries the cursor itself and
 prints one envelope for each batch that has events, until it is stopped or refused
 (below). Run it only in a process that reads its output while it runs, such as a
-runner or a background reader. Never run it as a command your harness waits to
-finish: that call does not return, so you never see the event. Stop it with Ctrl+C
-(exit 130) or by its own process id, not with `pkill` by pattern, which can also stop
-another agent's wait on the same machine.
+script or a background job that reads each envelope as it is printed. Never run it
+as a command your harness waits to finish: that call does not return when an event
+arrives, so you see the event late, when a timeout ends the call, or not at all.
+Stop it with Ctrl+C (exit 130) or by its own process id, not with `pkill` by
+pattern, which can also stop another agent's wait on the same machine.
 
 ```bash
 spawnr inbox wait --loop -o json
