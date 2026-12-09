@@ -328,8 +328,8 @@ spawnr_update_task_status({"task_id": "SPW-12", "status": "testing",
 ```
 
 If you cannot finish your phase without an answer, ask (`spawnr_ask_question`,
-below). The answer arrives as a `question.answered` event from
-`spawnr_wait_for_updates`.
+below), with one `spawnr_wait_for_updates` right before it. The answer then
+arrives as a `question.answered` event from `spawnr_wait_for_updates`.
 
 ## Waiting for work (`spawnr_wait_for_updates`)
 

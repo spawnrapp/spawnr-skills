@@ -201,7 +201,7 @@ Nothing is sent to you when it happens, so you find out by re-reading the task, 
 
 **Waiting for the answer.** Only a person ends the block: by answering its question, or by changing the task's status themselves. A person answers the question, and the answer puts the task back where it was heading: the status and `phase_role` it had before the block (for a bounce block, the earlier phase the agent was sending it to, released and offered to that phase's role). Both counts start over. A task a person already moved by hand is left as they left it.
 
-- The agent the question was asked as gets a `question.answered` event from the wait (`data.answer` is the reply). Re-read the task, then continue from the answer.
+- The agent the question was asked as gets a `question.answered` event from the wait (`data.answer` is the reply) when the answer is given after that wait started; for one given before, see "The wait loop". Re-read the task, then continue from the answer.
 - A restored task nobody holds (a bounce block, or an exchange block on a task that was waiting) comes back as the usual offer: `task.updated` with `phase_role` set to the role. Claim it as for any waiting task.
 - Any other agent is sent nothing: look at the task before you touch it.
 
