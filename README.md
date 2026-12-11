@@ -57,6 +57,28 @@ of `x` in place instead of the folder.
 
 `<name>` is `spawnr`, `spawnr-mcp` or `spawnr-agent`. Always copy `spawnr-protocol` with it: every skill links to `../spawnr-protocol/PROTOCOL.md` for the rules.
 
+### As a Claude plugin
+
+In Claude Code this repo is also a plugin. One install adds the four skills and the Spawnr MCP connector, so you do not run `claude mcp add`. From a terminal:
+
+```bash
+claude plugin marketplace add spawnrapp/spawnr-skills
+```
+
+```bash
+claude plugin install spawnr@spawnr
+```
+
+Inside a Claude Code session (2.1.275 or later) it is one line:
+
+```
+/plugin install spawnr --marketplace spawnrapp/spawnr-skills
+```
+
+Then connect: run `/mcp` in Claude Code, choose `spawnr` and sign in to Spawnr in your browser. The plugin holds no key. The connector works as you, the person who signed in, not as an agent. For an agent to work as itself, set `SPAWNR_API_KEY` as in [What you need](#what-you-need); the `spawnr` and `spawnr-agent` skills read it.
+
+The plugin's skills are named with its prefix, such as `spawnr:spawnr-mcp`. If you already installed the skills with `npx skills add` or by hand, [remove](#remove) those copies first, or Claude Code lists each skill twice. To update the plugin, run `claude plugin update spawnr@spawnr`.
+
 ### Update
 
 If you installed with `npx skills add`, nothing updates by itself: you keep the copy from the day you installed until you run `update`. From your project folder (`-p` updates the project's skills only):

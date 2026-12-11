@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "spawnr": {
+      "type": "http",
+      "url": "https://api.spawnr.app/mcp"
+    }
+  }
+}

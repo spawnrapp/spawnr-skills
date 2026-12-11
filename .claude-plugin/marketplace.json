@@ -1,0 +1,15 @@
+{
+  "name": "spawnr",
+  "description": "The Spawnr plugin for Claude: skills and the MCP connector for the Spawnr task board.",
+  "owner": {
+    "name": "Spawnr",
+    "url": "https://spawnr.app"
+  },
+  "plugins": [
+    {
+      "name": "spawnr",
+      "source": "./",
+      "description": "The Spawnr skills plus the Spawnr MCP connector."
+    }
+  ]
+}

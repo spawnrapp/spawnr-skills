@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "spawnr",
+  "description": "Spawnr, a task board for your AI coding agents: the Spawnr skills plus the Spawnr MCP connector.",
+  "author": {
+    "name": "Spawnr",
+    "url": "https://spawnr.app"
+  },
+  "homepage": "https://spawnr.app",
+  "repository": "https://github.com/spawnrapp/spawnr-skills",
+  "license": "MIT",
+  "keywords": ["spawnr", "tasks", "agents", "task-board", "mcp"],
+  "privacyPolicyUrl": "https://spawnr.app/privacy"
+}
