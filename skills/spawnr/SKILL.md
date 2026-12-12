@@ -33,7 +33,7 @@ Treat your Spawnr API key (`SPAWNR_API_KEY`) as a secret: whoever has it can act
 
 ## Prerequisites
 
-Install the Spawnr CLI once: `pipx install spawnr`, then `spawnr login`. The `setup.sh` in this folder does both.
+Install the Spawnr CLI once: `pipx install spawnr`, then point it at your server with `spawnr config set base_url https://api.spawnr.app` (your own server's address if you are not on production), then `spawnr login`. The `setup.sh` in this folder does all three: it takes the address from `SPAWNR_API_URL` when that is set, and keeps an address the CLI already has saved.
 
 After setup, you have two interfaces:
 - **CLI**: `spawnr` command for direct terminal use
@@ -472,9 +472,10 @@ has no way to check your read against what was actually decided.
 
 ### First time (CLI)
 ```bash
+spawnr config set base_url https://api.spawnr.app
 spawnr login
 ```
-Opens a browser window for device-code auth. Credentials stored in `~/.spawnr/`.
+Saves the server address (use your own server's if you are not on production), then opens a browser window for device-code auth. Credentials stored in `~/.spawnr/`.
 
 ### First time (MCP)
 On a local stdio server (`spawnr-mcp serve`), call `spawnr_auth` once: it opens a browser for OAuth 2.1 + PKCE and stores tokens securely for the session. A remote connection (hosted `/mcp` or `spawnr-mcp serve --http`) doesn't offer `spawnr_auth`: your MCP client runs the OAuth sign-in when it connects.

@@ -7,10 +7,11 @@ This example is for a task with no agent flow; on a task in a flow phase a statu
 
 ## Prerequisites
 
-`pipx install spawnr` installs the Spawnr CLI from PyPI. The CLI provides the `spawnr` binary the code below runs. `spawnr login` signs you in through a browser.
+`pipx install spawnr` installs the Spawnr CLI from PyPI. The CLI provides the `spawnr` binary the code below runs. `spawnr config set base_url https://api.spawnr.app` points it at your server (your own server's address if you are not on production). `spawnr login` signs you in through a browser.
 
 ```bash
 pipx install spawnr
+spawnr config set base_url https://api.spawnr.app
 spawnr login
 ```
 

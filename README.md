@@ -112,8 +112,14 @@ npx skills remove -g spawnr spawnr-mcp spawnr-protocol spawnr-agent
 ### `skills/spawnr/setup.sh`
 
 The `spawnr` skill drives the Spawnr CLI, the `spawnr` package on PyPI.
-`setup.sh` installs it with the first of `pipx`, `uv` and `pip` it finds, then
-starts `spawnr login` unless `~/.spawnr/config.toml` already exists. From a
+`setup.sh` installs it with the first of `pipx`, `uv` and `pip` it finds. It
+saves `SPAWNR_API_URL`, or `https://api.spawnr.app` when that is unset or empty,
+with `spawnr config set base_url`, and only when the CLI has no address saved. It
+does not overwrite a saved address, and it prints the address the CLI uses.
+spawnr 0.2.0 saves its staging default with any setting, so to move such a machine run
+`spawnr config set base_url https://api.spawnr.app`, then
+`spawnr logout && spawnr login`. `setup.sh` then starts `spawnr login` unless the
+CLI already holds a login token; an existing `config.toml` no longer counts. From a
 clone of this repo:
 
 ```bash
@@ -132,7 +138,7 @@ After a global `npx skills add` for Claude Code:
 bash ~/.claude/skills/spawnr/setup.sh
 ```
 
-By hand, that is `pipx install spawnr`, then `spawnr login`.
+By hand, that is `pipx install spawnr`, then `spawnr config set base_url https://api.spawnr.app` (or your own server's address), then `spawnr login`.
 
 If the folder the installer put `spawnr` in is not on your `PATH`, or another
 `spawnr` comes first on it, `setup.sh` stops before the login and prints the
@@ -163,6 +169,7 @@ variables:
 | `SPAWNR_LOCAL_DEV` | Path to your checkout of the Spawnr app monorepo. `mcp/` and `sdks/python-core/` are installed from it. |
 | `SPAWNR_CLI_LOCAL_DEV` | Path to your `spawnr-cli` checkout. Defaults to `$SPAWNR_LOCAL_DEV/../spawnr-cli`. |
 | `SPAWNR_BASE_URL` | The Spawnr API the MCP server calls. Defaults to `http://localhost:8000`. |
+| `SPAWNR_API_URL` | The server the CLI signs in to, saved only when the CLI has no address yet. Defaults to `https://api.spawnr.app`; for a local server set `http://localhost:8000`. It is the CLI's own variable: `SPAWNR_BASE_URL` configures only the MCP server. |
 
 ```bash
 SPAWNR_LOCAL_DEV=/path/to/spawnr-monorepo bash skills/spawnr/setup.sh
@@ -175,6 +182,6 @@ change. The tests need Python 3.10+ and pytest. The link check finds dead links
 in the Markdown and needs only the Python standard library:
 
 ```bash
-python3 -m pytest skills/spawnr-agent/tests/test_spawnr_client.py
+python3 -m pytest skills/spawnr-agent/tests/test_spawnr_client.py skills/spawnr/tests/test_setup_sh.py
 python3 scripts/check_links.py
 ```

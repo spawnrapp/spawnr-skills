@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Spawnr Skill Setup — installs the Spawnr CLI from PyPI and starts `spawnr login`.
+# Spawnr Skill Setup — installs the Spawnr CLI from PyPI, points it at your server and starts `spawnr login`.
 # Run once: bash setup.sh
 # Developers: SPAWNR_LOCAL_DEV=/path/to/AgentTaskTracker installs editable checkouts of the CLI and the MCP server instead, and registers the MCP server with Claude Code.
 set -euo pipefail
@@ -85,12 +85,25 @@ if [[ -n "${SPAWNR_LOCAL_DEV:-}" ]]; then
     fi
 fi
 
-# ── Auth check ───────────────────────────────────────────────────────────────
+# ── Server address and auth check ────────────────────────────────────────────
 
 # With either install, stop before the login when no spawnr is on PATH at all (spawnr-skills#92, #105).
 command -v spawnr >/dev/null || die "spawnr is installed, but no spawnr is on your PATH. Add the folder your installer put it in to PATH, then run 'spawnr login'."
-SPAWNR_DIR="$HOME/.spawnr"
-if [[ -f "$SPAWNR_DIR/config.toml" ]]; then
+# Point the CLI at a server before the login, unless it has an address saved: never replace that one,
+# even the staging default spawnr 0.2.0 saves with any setting, so the message names the address in use.
+# SPAWNR_API_URL is the CLI's own variable (when set, the CLI uses it over the saved address on every run).
+# SPAWNR_BASE_URL above is spawnr-mcp's: it only configures the local MCP server.
+CONFIG_FILE="${SPAWNR_CONFIG_DIR:-$HOME/.spawnr}/config.toml"   # the file the CLI saves to
+if ! grep -Eqs '^[[:space:]]*base_url[[:space:]]*=' "$CONFIG_FILE"; then
+    API_URL="${SPAWNR_API_URL:-https://api.spawnr.app}"
+    log "Setting the server address to $API_URL..."
+    spawnr config set base_url "$API_URL" || die "Could not save the server address $API_URL; the CLI's message is above."
+else
+    warn "The CLI has a server address saved, so setup.sh keeps it. The CLI uses $(spawnr config get base_url -o human 2>/dev/null). To change it, run 'spawnr config set base_url <address>', then 'spawnr logout && spawnr login'."
+fi
+# Logged in means the CLI holds a login token. config.toml alone is no sign: the address step writes it.
+LOGIN_STATE=$(spawnr config get token -o human 2>/dev/null || true)
+if [[ -n "$LOGIN_STATE" && "$LOGIN_STATE" != *"not logged in"* ]]; then
     warn "Already logged in. Run 'spawnr logout && spawnr login' to re-auth."
 else
     log "Launching login flow..."

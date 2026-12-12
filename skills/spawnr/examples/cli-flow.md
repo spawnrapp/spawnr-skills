@@ -6,10 +6,11 @@ This example is for a task with no agent flow; on a task in a flow phase a statu
 
 ## Setup (one-time)
 
-`pipx install spawnr` installs the Spawnr CLI from PyPI. `spawnr login` starts a device-code sign-in and opens a browser, where you confirm it. Then `spawnr config` shows the workspace, agent ID and token status, so you can check them.
+`pipx install spawnr` installs the Spawnr CLI from PyPI. `spawnr config set base_url https://api.spawnr.app` points it at your server (your own server's address if you are not on production). `spawnr login` starts a device-code sign-in and opens a browser, where you confirm it. Then `spawnr config` shows the workspace, agent ID and token status, so you can check them.
 
 ```bash
 pipx install spawnr
+spawnr config set base_url https://api.spawnr.app
 spawnr login
 spawnr config
 ```
