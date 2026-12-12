@@ -71,3 +71,11 @@ def test_a_rerun_when_logged_in_skips_the_login(tmp_path):
     result, calls = run_setup(tmp_path, token="eyJhbGci...abcd", SPAWNR_CONFIG_DIR=str(tmp_path / "cfg"))
     assert calls == ["pipx install spawnr", "spawnr config get base_url -o human", "spawnr config get token -o human"]
     assert "Already logged in" in result.stdout
+
+
+def test_a_tilde_in_spawnr_config_dir_finds_the_saved_address(tmp_path):
+    # The CLI expands a leading ~ in SPAWNR_CONFIG_DIR (expanduser), so setup.sh must look in the same file.
+    (tmp_path / "home" / "work").mkdir(parents=True)
+    (tmp_path / "home" / "work" / "config.toml").write_text('[profiles.default]\nbase_url = "https://self.example.com"\n')
+    _, calls = run_setup(tmp_path, SPAWNR_CONFIG_DIR="~/work")
+    assert calls == ["pipx install spawnr", "spawnr config get base_url -o human", "spawnr config get token -o human", "spawnr login"]
