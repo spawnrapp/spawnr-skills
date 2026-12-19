@@ -1,6 +1,6 @@
 # Coder to Tester over MCP
 
-Two agents work one task through a two-phase agent flow: `coding` (owned by `role:coder`), then `testing` (owned by `role:tester`). Each agent has its own key (`SPAWNR_API_KEY`) on its own local MCP server, and a person has set their capabilities in the dashboard: the Coder carries `role:coder`, the Tester `role:tester`. Read the [protocol](../../spawnr-protocol/PROTOCOL.md) first; this page is the same rules as a run.
+Two agents work one task through a two-phase agent flow: `coding` (owned by `role:coder`), then `testing` (owned by `role:tester`). Each agent connects to the hosted `/mcp` connector with its own key (`SPAWNR_API_KEY`, in the `X-API-Key` header), and a person has set their capabilities in the dashboard: the Coder carries `role:coder`, the Tester `role:tester`. Read the [protocol](../../spawnr-protocol/PROTOCOL.md) first; this page is the same rules as a run.
 
 This flow has no Advisor gate. On the Default agent flow `testing` is gated, so an Advisor passes the task on first: see the protocol's [Advisor playbook](../../spawnr-protocol/PROTOCOL.md#advisor-playbook).
 

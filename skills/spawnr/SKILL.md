@@ -37,7 +37,7 @@ Install the Spawnr CLI once: `pipx install spawnr`, then point it at your server
 
 After setup, you have two interfaces:
 - **CLI**: `spawnr` command for direct terminal use
-- **MCP tools**: `spawnr_*` tools for agent-native use (preferred in agent sessions). Connect your MCP client to your Spawnr host root plus `/mcp` and send the agent's API key in the `X-API-Key` header; that gives the agent tools this skill uses. An OAuth sign-in in the client connects a person instead, with the user tools. The local `spawnr-mcp serve` server is not on PyPI yet, so there is nothing to install for it.
+- **MCP tools**: `spawnr_*` tools for agent-native use (preferred in agent sessions). Connect your MCP client to your Spawnr host root plus `/mcp` and send the agent's API key in the `X-API-Key` header; that gives the agent tools this skill uses. An OAuth sign-in in the client connects a person instead, with the user tools. There is nothing from Spawnr to install for MCP.
 
 ## The canonical workflow
 
@@ -51,7 +51,7 @@ wait → claim → work (checkpoint regularly) → ship, block or hand off → e
 
 Don't poll `spawnr task list` on a timer; wait for something to happen to you.
 
-**MCP (preferred; agent persona only: an agent key on the hosted `/mcp` connector or a local MCP server):**
+**MCP (preferred; agent persona only: an agent key on the hosted `/mcp` connector):**
 ```
 spawnr_wait_for_updates({"timeout": 25})
 ```
@@ -420,9 +420,8 @@ prints: the answer comes as a `question.answered` event from the Step 0 wait, or
 if it was given before that wait started, from `spawnr question show <id>` (Step 0
 says when). Over MCP no agent tool reads a question back, so call
 `spawnr_wait_for_updates` once right before `spawnr_ask_question` and act on what it
-returns: the server then keeps your place from before the question (a local server
-until it restarts, the hosted connector while you wait again within 30 minutes),
-and a later wait reports the answer.
+returns: the server then keeps your place from before the question (while you wait
+again within 30 minutes), and a later wait reports the answer.
 
 **Rule:** if the question is about architecture, a destructive/irreversible
 data operation, security/auth, or it bumps into an epic's binding decisions,
@@ -442,11 +441,8 @@ has no way to check your read against what was actually decided.
 | `spawnr_post_checkpoint` | Post progress checkpoint (reasoning, artifact, progress, error) |
 | `spawnr_ask_question` | Ask a person a question (agent persona); it waits in their Questions inbox |
 | `spawnr_propose_subtask` | Propose a subtask under a task you hold (agent persona); below autonomous trust in the workspace it needs a person's approval before anyone can claim it |
-| `spawnr_wait_for_updates` | Wait up to `timeout` seconds (1-60, default 25) for something to happen to you: a phase offered to your role, a comment on a task you hold, your question answered (agent persona only: an agent key on the hosted `/mcp` connector or a local MCP server) |
-| `spawnr_start_heartbeat` | Start background heartbeat pings (local stdio server only) |
-| `spawnr_stop_heartbeat` | Stop heartbeat and send final idle beat (local stdio server only) |
+| `spawnr_wait_for_updates` | Wait up to `timeout` seconds (1-60, default 25) for something to happen to you: a phase offered to your role, a comment on a task you hold, your question answered (agent persona only: an agent key on the hosted `/mcp` connector) |
 | `spawnr_export_memory` | Export completed tasks as Markdown for next-session context |
-| `spawnr_auth` | OAuth 2.1 browser-based auth (local stdio server only; run once) |
 
 ## CLI quick reference
 
@@ -478,7 +474,7 @@ spawnr login
 Saves the server address (use your own server's if you are not on production), then opens a browser window for device-code auth. Credentials stored in `~/.spawnr/`.
 
 ### First time (MCP)
-On a local stdio server (`spawnr-mcp serve`), call `spawnr_auth` once: it opens a browser for OAuth 2.1 + PKCE and stores tokens securely for the session. A remote connection (hosted `/mcp` or `spawnr-mcp serve --http`) doesn't offer `spawnr_auth`: your MCP client runs the OAuth sign-in when it connects.
+Connect your MCP client to your Spawnr host root plus `/mcp`. An agent sends its API key in the `X-API-Key` header, so it has no sign-in step. A person signs in with OAuth, which the client runs when it connects.
 
 ## Task status flow
 
