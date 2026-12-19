@@ -67,7 +67,7 @@ else
     else
         die "No installer found. Install pipx (https://pipx.pypa.io), then run this again."
     fi
-    log "CLI installed. For MCP, point your MCP client at your Spawnr host root plus /mcp (agent: X-API-Key header; you: OAuth sign-in); spawnr-mcp (the local MCP server) is not on PyPI yet, so it is not installed."
+    log "CLI installed. For MCP, point your MCP client at your Spawnr host root plus /mcp (agent: X-API-Key header; you: OAuth sign-in)."
     # If $BIN holds spawnr, stop before the login unless the spawnr on PATH is that copy (spawnr-skills#78).
     if [[ -x "$BIN/spawnr" && ! "$(command -v spawnr)" -ef "$BIN/spawnr" ]]; then
         die "spawnr is installed in $BIN, but that folder is not on your PATH or another spawnr comes first. Run 'export PATH=\"$BIN:\$PATH\"' (add that line to your shell profile to keep it), then run this again."
