@@ -461,8 +461,11 @@ def _find_transition_path(
 # is what stops an agent starting a
 # dependency-blocked task — and an agent caller can NEVER force past it
 # (`_HUMAN_AUTH_TYPES = {"jwt"}`; `force` is JWT-only). Both PATCH call
-# sites (`update_task`, the bulk-update per-item loop) reach it ONLY via
-# `is_active_transition(old, new)`.
+# sites (`update_task`, the bulk-update per-item loop) reach it via
+# `is_active_transition(old, new)`, and for an agent caller also via
+# `_agent_assignment_needs_gate` (#4295): a write that names the agent as
+# the assignee of a task it does not hold, or `done` on a task that is not
+# `in_progress` / `in_review`. What follows mirrors only the first.
 #
 # #1246 made that gate itself workflow-aware: the server's
 # `gate_active_statuses(workflow_active_statuses)` unions a hardcoded FLOOR
@@ -588,8 +591,8 @@ def _claim_path(workflow: Optional[dict], task: dict) -> Optional[list[str]]:
 
     #1233 review (original): a workflow-legal claim path was not
     automatically a SAFE one. `is_active_transition` — the only thing that
-    triggers `enforce_can_start` — used to fire solely on a transition
-    into the hardcoded `in_progress`/`in_review`, with no idea a
+    triggers `enforce_can_start` on a claim hop — used to fire solely on a
+    transition into the hardcoded `in_progress`/`in_review`, with no idea a
     workflow's own "active"-category status might be named something
     else. `bug/default`'s only such status, `fixing`, wasn't in that
     hardcoded set, so claiming through it would have silently started work
@@ -1041,7 +1044,7 @@ def _walk_transitions(
     `in_review`), this parameter is redundant but harmless — the same hop
     already gets a summary from `required_statuses` alone.
 
-    Scoped to ONLY the final hop, and ONLY via this explicit opt-in,
+    Scoped to ONLY the final hop, and ONLY through this explicit opt-in,
     because every OTHER caller must keep today's behaviour of only
     consulting `required_statuses`: the claim hop (`_CLAIM_SUMMARY`) would
     overwrite a task's real summary with placeholder claim text on every

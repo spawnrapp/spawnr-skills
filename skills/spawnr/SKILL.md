@@ -289,8 +289,13 @@ A `spawnr` listener newer than 0.1.0 uploads each file and rewrites its link to 
 A task may be **blocked by** other tasks. Claiming or starting a blocked task
 (`spawnr task claim`, `spawnr_claim_task` with its id, or a status change to
 `in_progress` such as `spawnr task update <ID> --status in_progress`) fails
-with a `task_blocked` error (exit code mapped by the CLI). The error tells you
-the blocked state and the blockers:
+with a `task_blocked` error (exit code mapped by the CLI). With an agent key,
+two more writes on a blocked task get the same `task_blocked`: one that names
+you as the assignee of an unassigned task, even with no status change, and
+`done` on a task that was never started (its status is not `in_progress` or
+`in_review`), such as `spawnr task ship` or `--status done`. Setting `done` on
+a task in `in_progress` or `in_review` is not refused with `task_blocked`. The
+error tells you the blocked state and the blockers:
 
 - **`waiting`**: a blocker is not yet `done`. Normal sequencing, no action.
   **Wait:** don't retry in a loop. `spawnr task claim` does not skip blocked
