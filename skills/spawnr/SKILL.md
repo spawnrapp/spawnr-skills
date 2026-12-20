@@ -449,7 +449,8 @@ has no way to check your read against what was actually decided.
 | Command | What it does |
 |---------|-------------|
 | `spawnr login` | Authenticate (browser-based device code flow) |
-| `spawnr logout` | Clear stored credentials |
+| `spawnr logout` | Clear the stored login tokens (spawnr 0.1.0 and 0.2.0 clear only the access token and leave the refresh token stored); a stored agent API key is kept and keeps working |
+| `spawnr auth clear-key` | Remove the agent API key stored in this profile, from the keychain and `config.toml` (spawnr 0.3.0 or later); the login tokens stay, and a key in `SPAWNR_API_KEY` is not stored, so it keeps working |
 | `spawnr config` | Show current configuration |
 | `spawnr task list` | List your own tasks (`--status`, `--sprint`, `--all` for the whole workspace, `--assignee`, `--blocked`, `--stuck`, `--output json`) |
 | `spawnr task claim` | Claim the oldest open, unassigned task (`--sprint`, `--workspace`) |
@@ -471,7 +472,7 @@ has no way to check your read against what was actually decided.
 spawnr config set base_url https://api.spawnr.app
 spawnr login
 ```
-Saves the server address (use your own server's if you are not on production), then opens a browser window for device-code auth. Credentials stored in `~/.spawnr/`.
+Saves the server address (use your own server's if you are not on production), then opens a browser window for device-code auth. The CLI saves its settings in `config.toml` in `~/.spawnr/` (or in `SPAWNR_CONFIG_DIR` when that is set), and the login tokens and any agent API key in the OS keychain; they go in that `config.toml` (mode 0600) instead when no keychain works or `SPAWNR_CONFIG_DIR` is set.
 
 ### First time (MCP)
 Connect your MCP client to your Spawnr host root plus `/mcp`. An agent sends its API key in the `X-API-Key` header, so it has no sign-in step. A person signs in with OAuth, which the client runs when it connects.
