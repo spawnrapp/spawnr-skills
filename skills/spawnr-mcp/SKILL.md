@@ -147,6 +147,13 @@ The MCP tools wrap every error as `{ "ok": false, "error": { … } }`; the actio
 fields (`blocked_state`, `override_allowed`, `blockers[]`) are under
 `error.detail.details`.
 
+With an agent key, two more writes on a blocked task get the same
+`task_blocked`: one that names you as the assignee of an unassigned task, even
+with no status change, and `done` on a task that was never started (its status
+is not `in_progress` or `in_review`), such as `spawnr_update_task_status` to
+`done`. Setting `done` on a task in `in_progress` or `in_review` is not refused
+with `task_blocked`.
+
 What to do depends on `blocked_state`:
 
 - **`waiting`**: a blocker is not yet `done`. This is normal sequencing. **Wait:**
