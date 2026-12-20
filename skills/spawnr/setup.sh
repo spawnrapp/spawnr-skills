@@ -40,13 +40,12 @@ if [[ -n "${SPAWNR_LOCAL_DEV:-}" ]]; then
     # spawnr-cli now lives in its own repo (sibling checkout by default).
     # Override with SPAWNR_CLI_LOCAL_DEV if it's elsewhere.
     $PIP_CMD install -e "${SPAWNR_CLI_LOCAL_DEV:-$SPAWNR_LOCAL_DEV/../spawnr-cli}"
-    # spawnr-mcp depends on spawnr-core, which is not on PyPI either.
+    # spawnr-mcp depends on spawnr-core: install both from the checkout.
     $PIP_CMD install -e "$SPAWNR_LOCAL_DEV/sdks/python-core" -e "$SPAWNR_LOCAL_DEV/mcp"
     log "CLI + MCP installed."
 else
-    # `spawnr` is the CLI's package on PyPI. spawnr-mcp and
-    # spawnr-core are not published, so never install those names from PyPI:
-    # that would fetch whatever package squats them.
+    # `spawnr` is the CLI's package on PyPI. Install only the CLI here:
+    # the skills use the hosted /mcp.
     if command -v pipx &>/dev/null; then
         pipx install spawnr
         BIN="${PIPX_BIN_DIR:-$HOME/.local/bin}"   # pipx's bin folder (pipx 1.0 has no 'pipx environment')
