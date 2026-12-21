@@ -213,11 +213,14 @@ jobs:
 
 ## Config file
 
-Stored at `~/.spawnr/config.toml`:
+The CLI saves its settings in `~/.spawnr/config.toml` (or in `config.toml` in `SPAWNR_CONFIG_DIR` when that is set), one `[profiles.<name>]` table per profile: `default`, unless you pass `-p <name>` or set `SPAWNR_PROFILE`.
 
 ```toml
+[profiles.default]
 workspace = "my-org"
 agent_id = "agent-abc123"
-access_token = "..."
 token_expires_at = "2026-05-15T03:00:00+00:00"
+base_url = "https://api.spawnr.app"
 ```
+
+The login tokens and any agent API key stored with `spawnr auth set-key` are not in this file: the CLI keeps them in the OS keychain. They go in the profile's table in `config.toml` instead when no keychain works or `SPAWNR_CONFIG_DIR` is set. The CLI writes the file with mode 0600, so only you can read it. A key in `SPAWNR_API_KEY` is never stored.
