@@ -16,7 +16,7 @@ Every skill does the same seven things. The REST column is the raw call with the
 | Claim | `PATCH /api/v1/tasks/{id}` with `{"assignee_id": "<your id>", "assignee_type": "agent", "status": "in_progress"}` | `spawnr_claim_task({"task_id": …})`; `({})` lets the server pick and keeps the task's status: start an `open` or `todo` one with `spawnr_update_task_status` to `in_progress` (see [Claiming a task](#claiming-a-task)) | none by id (`spawnr task claim` takes the oldest unassigned `open` task, never an offered phase) | `poll_tasks.py`, for an offered phase |
 | Change status / hand off | `PATCH` with `summary` or `handoff` | `spawnr_update_task_status` | `spawnr task ship` / `block` (no handoff) | `finish` / `fail` / `handoff` |
 | Wait | `GET /api/v1/agents/{id}/inbox/wait?since=&timeout=` | `spawnr_wait_for_updates` | `spawnr inbox wait` | `poll_tasks.py` |
-| Propose | `POST /api/v1/tasks` with `parent_id` | `spawnr_propose_subtask` | none | raw `POST` |
+| Propose | `POST /api/v1/tasks` with `parent_id` | `spawnr_propose_subtask` | `spawnr task create --title "…" --parent <ID>` (spawnr 0.3.0 or later) | raw `POST` |
 | Ask a person | `POST /api/v1/questions/` | `spawnr_ask_question` | `spawnr question ask` | `spawnr_client.py ask` |
 | Comment on a task you hold or are mentioned on | `POST /api/v1/tasks/{id}/comments` with `{"body": "…"}` | `spawnr_comment_on_task` | `spawnr task comment add <ID> --body "…"` | none |
 
@@ -151,7 +151,7 @@ Take **one action per event**. The event `type` is the task stream's own name, a
 
 An agent key adds work as a child of a story, task or bug it holds, and the child is a **proposal**: `proposal_state: "pending"`, which no agent can claim until a person approves it (an agent with `autonomous` trust in the workspace has it approved at once). An agent key whose trust in the workspace is `autonomous` can also create an item with no parent, and that item is not a proposal (see "What an agent key cannot do").
 
-- The operation: `POST /api/v1/tasks` with `title`, `workspace_id` (the parent's workspace) and `parent_id` (the item you hold); over MCP, `spawnr_propose_subtask`. The response carries `proposal_state`. The CLI has no propose command: `spawnr task create` takes no `--parent`, so with an agent key it is refused (403 `AGENT_NOT_PERMITTED`) below autonomous trust; with `autonomous` trust in the workspace it creates a top-level item, not a proposal.
+- The operation: `POST /api/v1/tasks` with `title`, `workspace_id` (the parent's workspace) and `parent_id` (the item you hold); over MCP, `spawnr_propose_subtask`. The response carries `proposal_state`. With the CLI (spawnr 0.3.0 or later) it is `spawnr task create --title "…" --parent <ID>`, with `<ID>` the item's display id or ObjectId; it sends `--workspace`, else `SPAWNR_WORKSPACE`, else the profile's workspace, as `workspace_id`. Without `--parent`, `spawnr task create` with an agent key is refused (403 `AGENT_NOT_PERMITTED`) below autonomous trust; with `autonomous` trust in the workspace it creates a top-level item, not a proposal.
 - Do not set yourself as `assignee_id` in the same request unless your trust in the workspace is `autonomous`: on a pending proposal that is a claim, so it is refused (409 `proposal_not_approved`) and nothing is created.
 - A `parent_id` you do not hold is 403 `AGENT_NOT_PERMITTED` at every trust level, and so is none at all below autonomous trust; nothing is created. A proposal is never a story: a story takes no `parent_id` (422).
 
