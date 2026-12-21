@@ -124,8 +124,13 @@ saves `SPAWNR_API_URL`, or `https://api.spawnr.app` when that is unset or empty,
 with `spawnr config set base_url`, and only when the CLI has no address saved. It
 does not overwrite a saved address, and it prints the address the CLI uses.
 spawnr 0.2.0 saves its staging default with any setting, so to move such a machine
-run `spawnr logout`, then `spawnr config set base_url https://api.spawnr.app`,
-then `spawnr login`. `setup.sh` then starts `spawnr login` unless the
+run `spawnr logout`, then `spawnr auth clear-key` (spawnr 0.3.0 or later; upgrade
+an older CLI first), then `spawnr config set base_url https://api.spawnr.app`,
+then `spawnr login`. Logout keeps an agent key stored with `spawnr auth set-key`,
+and the CLI sends that key in preference to the login token wherever both are
+accepted, `spawnr login`'s own workspace lookup included. A key in `SPAWNR_API_KEY`
+is sent before both and is not stored, so `clear-key` leaves it: unset it, or set
+it to an agent key from the new server. `setup.sh` itself starts `spawnr login` unless the
 CLI already holds a login token; an existing `config.toml` no longer counts. From a
 clone of this repo:
 
