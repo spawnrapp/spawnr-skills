@@ -100,7 +100,7 @@ if ! grep -Eqs '^[[:space:]]*base_url[[:space:]]*=' "$CONFIG_FILE"; then
     log "Setting the server address to $API_URL..."
     spawnr config set base_url "$API_URL" || die "Could not save the server address $API_URL; the CLI's message is above."
 else
-    warn "The CLI has a server address saved, so setup.sh keeps it. The CLI uses $(spawnr config get base_url -o human 2>/dev/null). To change it, run 'spawnr logout', then 'spawnr config set base_url <address>', then 'spawnr login'."
+    warn "The CLI has a server address saved, so setup.sh keeps it. The CLI uses $(spawnr config get base_url -o human 2>/dev/null). To change it, run 'spawnr logout', then 'spawnr auth clear-key' (spawnr 0.3.0 or later; upgrade an older CLI first), then 'spawnr config set base_url <address>', then 'spawnr login'. Logout keeps an agent key stored with 'spawnr auth set-key', and the CLI sends that key in preference to the login token wherever both are accepted, even in the workspace lookup 'spawnr login' makes."
 fi
 # Logged in means the CLI holds a login token. config.toml alone is no sign: the address step writes it.
 LOGIN_STATE=$(spawnr config get token -o human 2>/dev/null || true)

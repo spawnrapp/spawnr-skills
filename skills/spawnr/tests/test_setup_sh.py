@@ -61,8 +61,9 @@ def test_a_saved_address_is_kept_and_does_not_count_as_logged_in(tmp_path, confi
     (tmp_path / config_dir).mkdir(parents=True)
     (tmp_path / config_dir / "config.toml").write_text('[profiles.default]\nbase_url = "https://self.example.com"\n')
     env = {"SPAWNR_CONFIG_DIR": str(tmp_path / config_dir)} if config_dir == "cfg" else {}
-    _, calls = run_setup(tmp_path, SPAWNR_API_URL="https://other.example.com", **env)
+    result, calls = run_setup(tmp_path, SPAWNR_API_URL="https://other.example.com", **env)
     assert calls == ["pipx install spawnr", "spawnr config get base_url -o human", "spawnr config get token -o human", "spawnr login"]
+    assert "then 'spawnr auth clear-key'" in result.stdout
 
 
 def test_a_rerun_when_logged_in_skips_the_login(tmp_path):
