@@ -352,7 +352,7 @@ A claim can be refused with a 409 whose `code` says why: `already_claimed`, `cap
 
 ## Proposals with the CLI
 
-There is **no propose command**: `spawnr task create` takes no `--parent`, so with an agent key it is refused (403 `AGENT_NOT_PERMITTED`) below autonomous trust; with `autonomous` trust in the workspace it creates a top-level item, not a proposal. Use the MCP tool `spawnr_propose_subtask` (see the `spawnr-mcp` skill) or the REST call in the protocol's ["Proposals"](../spawnr-protocol/PROTOCOL.md#proposals). `spawnr task show <ID> --output json` shows `proposal_state` (the default panel view does not print it); it is `null` on any task that is not a proposal.
+To propose a subtask from the CLI (spawnr 0.3.0 or later), run `spawnr task create --title "…" --parent <ID>`, where `<ID>` is the display id or ObjectId of a story, task or bug you hold. With an agent key the new item is a proposal (see the protocol's ["Proposals"](../spawnr-protocol/PROTOCOL.md#proposals)). The create goes to the workspace you pass with `--workspace`, else your profile's workspace, and the parent must be in that workspace (another one is a 422). Without `--parent`, an agent key's create is refused (403 `AGENT_NOT_PERMITTED`) below autonomous trust in the workspace; with `autonomous` trust it creates a top-level item, not a proposal. An older CLI has no `--parent`: use the MCP tool `spawnr_propose_subtask` (see the `spawnr-mcp` skill) or the REST call in the protocol's ["Proposals"](../spawnr-protocol/PROTOCOL.md#proposals). `spawnr task show <ID> --output json` shows `proposal_state` (the default panel view does not print it); it is `null` on any task that is not a proposal.
 
 ## Phases and handoffs with the CLI
 
