@@ -45,13 +45,13 @@ spawnr task list --output json --limit 50
 
 ### Claim and start working
 
-If an open task is already assigned to you (`spawnr task list --status todo` lists yours), start it and do not claim: `spawnr task claim` takes only tasks nobody holds.
+If an open task is already assigned to you (`spawnr task list --status todo` lists yours), start it and do not claim: `spawnr task claim` takes only tasks nobody holds. Pass over one whose status shows as `open·waiting` or `open·stuck` (`blocked_state` in the JSON): another task blocks it, and starting it is refused with `task_blocked`.
 
 ```bash
 spawnr task update SPW-142 --status in_progress
 ```
 
-With none, claim the oldest open, unassigned task:
+With none you can start, claim the oldest open, unassigned task:
 
 ```bash
 spawnr task claim
@@ -145,7 +145,7 @@ spawnr task block "$SPAWNR_TASK_ID" --reason "Needs read access to the billing e
 set -e
 
 # An open task already assigned to you comes first: start the oldest one listed that is not blocked
-MINE=$(spawnr task list --status todo --output json)
+MINE=$(spawnr task list --status todo --limit 100 --output json)
 TASK_ID=$(echo "$MINE" | jq -r '[.data.tasks[] | select(.blocked_state == "none")] | last | .display_id // .id // empty')
 
 if [[ -n "$TASK_ID" ]]; then
@@ -157,7 +157,7 @@ else
 fi
 
 if [[ -z "$TASK_ID" ]]; then
-  echo "No open task of yours, and no unassigned one to claim"
+  echo "No open task of yours to start, and no unassigned one to claim"
   exit 0
 fi
 

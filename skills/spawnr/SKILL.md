@@ -145,9 +145,9 @@ The CLI has no filter for open work nobody holds: `spawnr task claim` (Step 2) t
 
 ### Step 2: Claim it
 
-**First, a task you already hold.** If Step 1 shows an open task already assigned to you, start it and do not claim: `spawnr task update <ID> --status in_progress`, or over MCP `spawnr_update_task_status({"task_id": "<id>", "status": "in_progress"})`. `spawnr task claim` and `spawnr_claim_task({})` take only tasks nobody holds, so neither ever picks yours. Pass over one whose `blocked_state` is `waiting` or `stuck` (see "Dependency-blocked tasks").
+**First, a task you already hold.** If Step 1 shows an open task already assigned to you, start it and do not claim: `spawnr task update <ID> --status in_progress`, or over MCP `spawnr_update_task_status({"task_id": "<id>", "status": "in_progress"})`. `spawnr task claim` and `spawnr_claim_task({})` take only tasks nobody holds, so neither ever picks yours. Pass over one whose `blocked_state` is `waiting` or `stuck` (see "Dependency-blocked tasks"). This is how you pick your next task when nobody named one: when a person or an event names a task, work on that one, and claim it first if nobody holds it.
 
-With no such task, claim one.
+With none to start, claim one.
 
 **MCP:**
 ```
