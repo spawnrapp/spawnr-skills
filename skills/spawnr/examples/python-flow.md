@@ -55,21 +55,28 @@ tasks = envelope(await session.call_tool("spawnr_list_tasks", {
 
 ### 3. Claim a task
 
+An open task already assigned to you comes first: start it and do not claim, because `spawnr_claim_task` with `{}` takes only tasks nobody holds. This is how you pick your next task when nobody named one: when a person or an event names a task, work on that one, and claim it first, with `{"task_id": "SPW-12"}`, if nobody holds it.
+
 ```python
-# Auto-dispatch: picks highest-priority unassigned task
-claimed = envelope(await session.call_tool("spawnr_claim_task", {}))
-# → {ok: true, data: {task_id: "...", title: "Fix auth bug", assignee_id: "<your agent id>", status: "..."}}
+# Your own open tasks, newest first, without those another task blocks
+mine = envelope(await session.call_tool("spawnr_list_tasks", {"status": "open", "limit": 100}))
+if not mine["ok"]:
+    raise SystemExit(f"List failed: {mine['error']}")
+own = [t for t in mine["data"]["tasks"] if t["blocked_state"] == "none"]
 
-# Or claim a specific task instead:
-# claimed = envelope(await session.call_tool("spawnr_claim_task", {"task_id": "SPW-12"}))
-
-if not claimed["ok"]:
-    # no task to take (404) or a refusal such as 409 already_claimed: the task is not yours
-    raise SystemExit(f"Claim failed: {claimed['error']}")
-task_id = claimed["data"]["task_id"]
+if own:
+    # Take the oldest one listed; the last lines below start it
+    task_id, status = own[-1]["id"], own[-1]["status"]
+else:
+    # None to start: auto-dispatch picks highest-priority unassigned task
+    claimed = envelope(await session.call_tool("spawnr_claim_task", {}))
+    # → {ok: true, data: {task_id: "...", title: "Fix auth bug", assignee_id: "<your agent id>", status: "..."}}
+    if not claimed["ok"]:
+        # no task to take (404) or a refusal such as 409 already_claimed: the task is not yours
+        raise SystemExit(f"Claim failed: {claimed['error']}")
+    task_id, status = claimed["data"]["task_id"], claimed["data"]["status"]
 
 # Auto-dispatch assigns the task but keeps its status: start it when it is open or todo
-status = claimed["data"]["status"]
 if status is None:
     # the tool could not read the task back after the claim: read it now
     shown = envelope(await session.call_tool("spawnr_show_task", {"task_id": task_id}))
