@@ -40,11 +40,11 @@ function runJSON(cmd) {
 run('spawnr task list --status todo --limit 10');
 
 // Machine-readable
-const { tasks } = runJSON('spawnr task list --status todo');
+const { tasks } = runJSON('spawnr task list --status todo --limit 100');
 console.log(`Found ${tasks.length} of your open tasks (first page)`);
 
-// Pick the first one that no other task blocks
-const task = tasks.find((t) => t.blocked_state === 'none');
+// Pick the oldest one listed that no other task blocks (the list is newest first)
+const task = tasks.filter((t) => t.blocked_state === 'none').at(-1);
 if (task) {
   console.log(`Working on ${task.display_id}: ${task.title}`);
 } else {
