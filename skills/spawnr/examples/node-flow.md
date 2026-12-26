@@ -43,25 +43,32 @@ run('spawnr task list --status todo --limit 10');
 const { tasks } = runJSON('spawnr task list --status todo');
 console.log(`Found ${tasks.length} of your open tasks (first page)`);
 
-// Pick the first one
-const task = tasks[0];
+// Pick the first one that no other task blocks
+const task = tasks.find((t) => t.blocked_state === 'none');
 if (task) {
   console.log(`Working on ${task.display_id}: ${task.title}`);
 } else {
-  console.log('No open tasks of yours; step 2 claims the next unassigned one');
+  console.log('No open task of yours to start; step 2 claims the next unassigned one');
 }
 ```
 
 ### 2. Claim a task
 
-```javascript
-// Claim the oldest open, unassigned task in sprint 9.3
-run('spawnr task claim --sprint 9.3');
+An open task already assigned to you comes first: start it and do not claim, because `spawnr task claim` takes only tasks nobody holds. This is how you pick your next task when nobody named one: when a person or an event names a task, work on that one, and claim it first if nobody holds it (see Step 2 in [SKILL.md](../SKILL.md#step-2-claim-it)).
 
-// The output shows:
-// Claimed SPW-142: Fix auth middleware bug
-//   Status → in_progress
-//   Assignee → agent-abc123
+```javascript
+if (task) {
+  // Start your own open task from step 1
+  run(`spawnr task update ${task.id} --status in_progress`);
+} else {
+  // None to start: claim the oldest open, unassigned task in sprint 9.3
+  run('spawnr task claim --sprint 9.3');
+
+  // The output shows:
+  // Claimed SPW-142: Fix auth middleware bug
+  //   Status → in_progress
+  //   Assignee → agent-abc123
+}
 ```
 
 ### 3. Do the work
@@ -143,16 +150,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pipx install spawnr
-      - name: Claim and work on task
+      - name: Start or claim a task and work on it
         env:
           SPAWNR_API_KEY: ${{ secrets.SPAWNR_API_KEY }}
           SPRINT: ${{ github.event.inputs.sprint }}
         run: |
           [ -n "$SPRINT" ] || { echo "No sprint given" >&2; exit 1; }
-          CLAIMED=$(spawnr task claim --sprint "$SPRINT" --output json)
-          TASK_ID=$(echo "$CLAIMED" | jq -r '.data.display_id // .data.id // empty')
+          # An open task already assigned to you comes first: start the oldest one listed that is not blocked
+          MINE=$(spawnr task list --status todo --sprint "$SPRINT" --limit 100 --output json)
+          TASK_ID=$(echo "$MINE" | jq -r '[.data.tasks[] | select(.blocked_state == "none")] | last | .display_id // .id // empty')
+          if [ -n "$TASK_ID" ]; then
+            spawnr task update "$TASK_ID" --status in_progress
+          else
+            # None to start: claim the oldest open, unassigned task
+            CLAIMED=$(spawnr task claim --sprint "$SPRINT" --output json)
+            TASK_ID=$(echo "$CLAIMED" | jq -r '.data.display_id // .data.id // empty')
+          fi
           if [ -z "$TASK_ID" ]; then
-            echo "No open, unassigned task in sprint $SPRINT"
+            echo "No open task of yours to start in sprint $SPRINT, and no unassigned one to claim"
             exit 0
           fi
           # ... build, test, open a PR, and put its URL in PR_URL,

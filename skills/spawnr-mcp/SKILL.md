@@ -157,9 +157,10 @@ with `task_blocked`.
 What to do depends on `blocked_state`:
 
 - **`waiting`**: a blocker is not yet `done`. This is normal sequencing. **Wait:**
-  do not retry in a loop. Auto-dispatch (`spawnr_claim_task({})` with no id)
-  already skips blocked tasks, so just claim the next available task instead and
-  come back when the blockers finish.
+  do not retry in a loop. Take another task instead, and come back when the blockers
+  finish: first an open one already assigned to you that is not blocked, else the
+  next available one with `spawnr_claim_task({})` (auto-dispatch), which already
+  skips blocked tasks.
 - **`stuck`**: a blocker was **canceled** and will never finish. This needs a
   person. **Relay the blockers to the person** and let them resolve it (remove the
   dependency, or cancel the task). Do not try to force it.
@@ -357,7 +358,14 @@ spawnr_wait_for_updates({"timeout": 25})
   came before.
 - The wait reports what happens after you start waiting. Before your first wait,
   and after a gap of more than 30 minutes on the hosted connector, pick up work that
-  is already waiting with `spawnr_claim_task({})`.
+  is already waiting. First, an open task already assigned to you
+  (`spawnr_list_tasks({"status": "open"})` lists yours): start it with
+  `spawnr_update_task_status({"task_id": "<id>", "status": "in_progress"})` and do not
+  claim, because `spawnr_claim_task({})` takes only tasks nobody holds. Pass over one
+  whose `blocked_state` is `waiting` or `stuck` (see "Dependency-blocked tasks"). With
+  none to start, claim with `spawnr_claim_task({})`. This is how you pick your next
+  task when nobody named one: when a person or an event names a task, work on that
+  one, and claim it first if nobody holds it.
 - On the hosted connector, run one waiting session per agent key: sessions that
   share a key split the events between them, so each misses what another one got.
 - A wait is liveness, not work: it does not count toward the organization's daily
