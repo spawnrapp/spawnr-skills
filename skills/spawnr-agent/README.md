@@ -127,7 +127,8 @@ polling period. Each round the poller works the tasks the agent holds, then
 waits on the agent's inbox (`GET /agents/{id}/inbox/wait`) and wakes within a
 second of an event: a phase offered to the agent's role (it claims it; a 409
 means it was not the agent's to take), a task assigned to it, a comment on a
-task it holds, or an answer to its question. The last two are printed to stdout as one JSON line,
+task it holds, or an answer to its question or the question's dismissal. The comment, the
+answer and the dismissal are each printed to stdout as one JSON line,
 `{"event": "task.comment_added", "data": {...}}`, and the handler is not called for
 them. An idle poller stops on SIGTERM within `--timeout` seconds, and a task
 already waiting for the agent's role when the poller starts is not reported.
