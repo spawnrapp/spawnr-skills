@@ -6,8 +6,8 @@ time.
 
 Each round lists the tasks this agent holds and works them, then WAITS on the
 agent's inbox (`GET /agents/{id}/inbox/wait`) for up to `--timeout` seconds
-instead of sleeping, so an offered phase, a comment on a task it holds or an
-answer to its question wakes the loop within a second. See `_handle_inbox_event`
+instead of sleeping, so an offered phase, a comment on a task it holds, or an
+answer to its question or the question's dismissal wakes the loop within a second. See `_handle_inbox_event`
 for what each event does.
 
 Pass `--handler module:function` pointing at a callable that accepts the
@@ -33,9 +33,10 @@ Environment variables:
   SPAWNR_API_KEY        required
   SPAWNR_WORKSPACE_ID   optional; narrows to a single workspace
 
-Event lines: a comment or an answer is printed to stdout as one JSON line,
-`{"event": "task.comment_added" | "question.answered", "data": {...}}`; the
-handler is not called for it. Work results stay `{"task_id": ..., "result": ...}`.
+Event lines: a comment, an answer or a question's dismissal is printed to stdout as
+one JSON line, `{"event": "task.comment_added" | "question.answered" |
+"question.dismissed", "data": {...}}`; the handler is not called for it. Work results
+stay `{"task_id": ..., "result": ...}`.
 
 Example:
   poll_tasks.py --handler my_agent:handle --timeout 30
@@ -1467,13 +1468,14 @@ def _handle_inbox_event(me: str, event: dict) -> None:
     * `task.created` or `task.updated` carrying `changes.assignee.new`: the task was created
       for this agent or assigned to it (the inbox only carries its own), so it is already
       ours and there is nothing to claim; the next listing works it.
-    * `task.comment_added` (on a task this agent holds) and `question.answered`: print the
-      event as one JSON line for the operator. The handler is not called for them.
+    * `task.comment_added` (on a task this agent holds), `question.answered` and
+      `question.dismissed` (no answer will come): print the event as one JSON line for the
+      operator. The handler is not called for them.
     * once SIGTERM has arrived (`_stopping`) nothing is claimed: the process is about to exit.
     * anything else (`task.status_changed` included, a handoff already sends `task.updated`): ignored.
     """
     kind, data = event.get("type"), event.get("data") or {}
-    if kind in ("task.comment_added", "question.answered"):
+    if kind in ("task.comment_added", "question.answered", "question.dismissed"):
         sys.stdout.write(json.dumps({"event": kind, "data": data}) + "\n")
         sys.stdout.flush()
         return

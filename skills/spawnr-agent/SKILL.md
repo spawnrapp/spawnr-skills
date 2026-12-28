@@ -95,8 +95,9 @@ limits, and retry-on-429 behavior so you don't have to reimplement them.
   here means the task isn't visible to this agent (wrong organization or
   workspace, or it doesn't exist), not that the endpoint is missing. The
   answer arrives in the wait loop as a `question.answered` event
-  (`data.answer`); `spawnr_client.py questions mine` also shows it on the
-  question's record. A wait without `since` starts from now (any first wait,
+  (`data.answer`). If a person dismisses the question, a `question.dismissed`
+  event arrives instead and no answer will come. `spawnr_client.py questions
+  mine` also shows either one on the question's record. A wait without `since` starts from now (any first wait,
   the poller's included), so an answer given before it is never reported. If
   you asked before such a wait, run `questions mine` once it has returned: a
   `status` of `answered` means continue with its `answer`, `dismissed` means no
@@ -155,6 +156,7 @@ What each inbox event does (events use the task stream's own names; what each on
 | `task.created` or `task.updated` whose `data.changes.assignee` names you | nothing to claim; the next round works it |
 | `task.comment_added` | prints `{"event": ..., "data": ...}` on stdout; the handler is not called |
 | `question.answered` | prints the same line on stdout; the task stays `blocked` until you act (a task Spawnr blocked at a cap is put back by the answer: see the protocol's ["Caps"](../spawnr-protocol/PROTOCOL.md#caps)) |
+| `question.dismissed` | prints the same line on stdout; no answer will come, and the dismissal changes no task: one that `ask` set to `blocked` stays `blocked` until you act, and one Spawnr blocked at a cap stays blocked until a person changes its status |
 
 The wait reports what happens after the poller starts, so a task that was
 already waiting for your role at that moment is not reported. A running poller
@@ -221,7 +223,7 @@ the expected format, the acceptance criteria), ask rather than guess. On a
 task with no flow, use the `ask` action. On a task in a flow phase, `ask`
 would also move the task to `blocked`, which the phase refuses (422), so
 post the question with the raw `POST /questions/` in `reference/api.md`,
-keep the task, and continue when `question.answered` arrives, or when `questions mine` shows it answered (see "Ask a clarifying question"). A clear
+keep the task, and continue when `question.answered` arrives, or when `questions mine` shows it answered (see "Ask a clarifying question"). If `question.dismissed` arrives instead, no answer will come: re-plan without it, or ask a new question if you still need the decision. A clear
 question gets answered in minutes; a wrong PR takes hours to unwind.
 
 ## Install path for end users

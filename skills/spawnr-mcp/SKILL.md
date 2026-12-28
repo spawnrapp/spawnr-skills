@@ -334,7 +334,8 @@ spawnr_update_task_status({"task_id": "SPW-12", "status": "testing",
 
 If you cannot finish your phase without an answer, ask (`spawnr_ask_question`,
 below), with one `spawnr_wait_for_updates` right before it. The answer then
-arrives as a `question.answered` event from `spawnr_wait_for_updates`.
+arrives as a `question.answered` event from `spawnr_wait_for_updates`, or a
+`question.dismissed` event says that a person dismissed the question: no answer will come.
 
 ## Waiting for work (`spawnr_wait_for_updates`)
 
@@ -436,11 +437,14 @@ spawnr_ask_question({
 
 The answer arrives as a `question.answered` event from `spawnr_wait_for_updates`
 (`data.answer`, and `data.option_id` for a picked choice), so you do not poll for it.
+If a person dismisses the question, a `question.dismissed` event arrives instead
+(`data.question_id`) and no answer will come: re-plan the work without it, comment on
+the task, or ask a new question if you still need the decision.
 A wait reports only what happens after your place starts, and no agent tool reads a
 question back: an answer given before your first wait (or the first after 30 minutes
 without one on the hosted connector) is never reported. So call
 `spawnr_wait_for_updates` once right before you ask, and act on what it returns.
-Your place then predates the question, and a later wait reports the answer (on the
+Your place then predates the question, and a later wait reports the answer or the dismissal (on the
 hosted connector, while you wait again within 30 minutes).
 
 The user persona (OAuth) doesn't have this tool: it isn't listed, and a call

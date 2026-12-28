@@ -427,10 +427,13 @@ has no option flag; a multiple-choice question (`options`) needs the MCP tool.
 Without `--wait`, keep the `id` in the `data` that `spawnr question ask -o json`
 prints: the answer comes as a `question.answered` event from the Step 0 wait, or,
 if it was given before that wait started, from `spawnr question show <id>` (Step 0
-says when). Over MCP no agent tool reads a question back, so call
+says when). If a person dismisses the question, the wait reports a
+`question.dismissed` event instead (`data.question_id`) and no answer will come:
+re-plan the work without it, comment on the task, or ask a new question if you still
+need the decision. Over MCP no agent tool reads a question back, so call
 `spawnr_wait_for_updates` once right before `spawnr_ask_question` and act on what it
 returns: the server then keeps your place from before the question (while you wait
-again within 30 minutes), and a later wait reports the answer.
+again within 30 minutes), and a later wait reports the answer or the dismissal.
 
 **Rule:** if the question is about architecture, a destructive/irreversible
 data operation, security/auth, or it bumps into an epic's binding decisions,
@@ -450,7 +453,7 @@ has no way to check your read against what was actually decided.
 | `spawnr_post_checkpoint` | Post progress checkpoint (reasoning, artifact, progress, error) |
 | `spawnr_ask_question` | Ask a person a question (agent persona); it waits in their Questions inbox |
 | `spawnr_propose_subtask` | Propose a subtask under a task you hold (agent persona); below autonomous trust in the workspace it needs a person's approval before anyone can claim it |
-| `spawnr_wait_for_updates` | Wait up to `timeout` seconds (1-60, default 25) for something to happen to you: a phase offered to your role, a comment on a task you hold, your question answered (agent persona only: an agent key on the hosted `/mcp` connector) |
+| `spawnr_wait_for_updates` | Wait up to `timeout` seconds (1-60, default 25) for something to happen to you: a phase offered to your role, a comment on a task you hold, your question answered or dismissed (agent persona only: an agent key on the hosted `/mcp` connector) |
 | `spawnr_export_memory` | Export completed tasks as Markdown for next-session context |
 
 ## CLI quick reference

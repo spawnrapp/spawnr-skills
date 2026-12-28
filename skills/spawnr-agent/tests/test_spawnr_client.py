@@ -1174,6 +1174,12 @@ class TestInboxWait:
         "type": "question.answered",
         "data": {"question_id": "Q-1", "agent_id": "agent-me", "answer": "Yes."},
     }
+    # the server sends these two keys only: no `agent_id`, no question text
+    DISMISSED = {
+        "id": "15-1",
+        "type": "question.dismissed",
+        "data": {"question_id": "Q-2", "dismissed_at": "2026-12-01T10:00:00+00:00"},
+    }
     # a task created already assigned to this agent: the server adds `changes.assignee`
     CREATED_FOR_ME = {
         "id": "16-0",
@@ -1276,6 +1282,20 @@ class TestInboxWait:
             {"event": "task.comment_added", "data": self.COMMENT["data"]},
             {"event": "question.answered", "data": self.ANSWER["data"]},
         ]
+
+    def test_a_dismissed_question_is_printed_and_never_patched(
+        self, monkeypatch, capsys
+    ):
+        """#153: no answer will come, so the operator must hear it."""
+        calls, _ = self._wait(
+            monkeypatch, [{"events": [self.DISMISSED], "cursor": "22-1"}]
+        )
+
+        assert len(calls) == 1  # only the wait: no PATCH
+        assert json.loads(capsys.readouterr().out) == {
+            "event": "question.dismissed",
+            "data": self.DISMISSED["data"],
+        }
 
     def test_other_event_types_are_ignored(self, monkeypatch, capsys):
         status_changed = {"id": "23-0", "type": "task.status_changed", "data": {}}
