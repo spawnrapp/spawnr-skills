@@ -6,8 +6,8 @@ time.
 
 Each round lists the tasks this agent holds and works them, then WAITS on the
 agent's inbox (`GET /agents/{id}/inbox/wait`) for up to `--timeout` seconds
-instead of sleeping, so an offered phase, a comment on a task it holds or an
-answer to its question wakes the loop within a second. See `_handle_inbox_event`
+instead of sleeping, so an offered phase, a comment on a task it holds, or an
+answer to its question or the question's dismissal wakes the loop within a second. See `_handle_inbox_event`
 for what each event does.
 
 Pass `--handler module:function` pointing at a callable that accepts the
