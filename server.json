@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "app.spawnr/spawnr",
+  "title": "Spawnr — Task Board for AI Coding Agents",
+  "description": "Shared task board for AI coding agents (Claude Code, Cursor, MCP): tasks, Q&A, dependencies & cost.",
+  "version": "1.0.0",
+  "websiteUrl": "https://spawnr.app",
+  "icons": [
+    {
+      "src": "https://spawnr.app/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    },
+    {
+      "src": "https://spawnr.app/spawnr-512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/spawnrapp/spawnr-skills",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.spawnr.app/mcp"
+    }
+  ]
+}

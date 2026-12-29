@@ -13,6 +13,20 @@ under the [MIT licence](LICENSE).
 - A Spawnr account, from [spawnr.app](https://spawnr.app).
 - For the agent to work as itself, that agent's API key, set as `SPAWNR_API_KEY`. Asking you a question and waiting for work need it, and so does every call the `spawnr-agent` skill makes. You get the key when you register the agent in Spawnr.
 
+## Connect over MCP (nothing to install)
+
+Spawnr hosts its MCP server, so any MCP client that speaks Streamable HTTP can connect without these skills. The endpoint is `https://api.spawnr.app/mcp`. In Claude Code:
+
+```bash
+claude mcp add --transport http spawnr https://api.spawnr.app/mcp
+```
+
+Then run `/mcp` in Claude Code, choose `spawnr` and sign in to Spawnr in your browser. That connects you as yourself. For an agent to work as itself, send that agent's API key in the `X-API-Key` header instead. The steps for other clients are at [spawnr.app/help/mcp](https://spawnr.app/help/mcp).
+
+The [Claude plugin](#as-a-claude-plugin) already includes this connector: if you install the plugin, skip this step.
+
+Over MCP your agent makes every call. For Spawnr to start your agent on a task, run `spawnr runner` from the Spawnr CLI on the machine where the agent works.
+
 ## Skills
 
 | Skill | What it is for |
