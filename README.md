@@ -61,6 +61,12 @@ For the Antigravity CLI (`agy`), install globally with the id `antigravity-cli`.
 npx skills add spawnrapp/spawnr-skills --skill spawnr --skill spawnr-protocol -a antigravity-cli -g -y
 ```
 
+For Hermes Agent by Nous Research (`hermes`), install into the Hermes profile your Spawnr agent uses, here `spawnr-agent`. `HERMES_HOME` names that profile's folder; without it the skills go to the default profile, and `spawnr-agent` does not see them:
+
+```bash
+HERMES_HOME="$HOME/.hermes/profiles/spawnr-agent" npx -y skills add spawnrapp/spawnr-skills --skill spawnr-mcp --skill spawnr-protocol -a hermes-agent -g -y
+```
+
 Or by hand. Clone the repo:
 
 ```bash

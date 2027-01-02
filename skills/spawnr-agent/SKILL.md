@@ -31,7 +31,7 @@ An agent key can read Files but cannot upload, move, tag or share a file.
 
 Check that both of these variables are set, each one by name
 (`test -n "$SPAWNR_API_URL"`, `test -n "$SPAWNR_API_KEY"`);
-never list your environment (`env`, `printenv`), because it holds your API
+never list your environment variables, because they hold your API
 key. If either is missing, ask the user to set it in your environment, and
 never ask them to paste the key into the chat: a key in the chat must be
 rotated. Never guess a value, and never put a key in chat output.
